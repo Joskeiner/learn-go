@@ -17,6 +17,9 @@ import { createLocalQuiz, type QuizData } from "../adapters/content/local-quiz";
 import { sampleContent } from "../adapters/content/data/catalog-data";
 import { sampleQuiz } from "../adapters/content/data/quiz-data";
 import { routes } from "../../ui/routes";
+import type { HomeIndex } from "./home";
+
+export type HomeIndexData = HomeIndex;
 
 export interface TopicRow {
   id: string;
@@ -51,6 +54,7 @@ export interface LabView {
 export interface StaticComposition {
   queries: CatalogQueries;
   quizBank: QuizBank;
+  homeIndex(): HomeIndexData;
   topicRows(): TopicRow[];
   topicView(id: string): TopicView | null;
   lessonView(id: string): LessonView | null;
@@ -77,6 +81,25 @@ export function createStaticComposition(
   return {
     queries,
     quizBank: quizReader.readQuiz(),
+    homeIndex(): HomeIndexData {
+      const bank = quizReader.readQuiz();
+      return {
+        quizVersion: bank.quizVersion,
+        questionIds: bank.questions.map((q) => q.id),
+        topics: content.topics.map((t) => ({ id: t.id, title: t.title })),
+        concepts: content.concepts.map((c) => {
+          const lesson = content.lessons.find((l) => l.id === c.lessonId)!;
+          return {
+            id: c.id,
+            title: c.title,
+            topicId: c.topicId,
+            lessonId: c.lessonId,
+            lessonKind: lesson.kind,
+            labId: c.labId,
+          };
+        }),
+      };
+    },
     topicRows(): TopicRow[] {
       return queries.listTopics().map((t) => ({
         id: t.id,

@@ -1,0 +1,344 @@
+---
+/**
+ * P18 · Página del diagnóstico: una pregunta por paso. El examen y sus
+ * claves solo se cargan en esta ruta (§8.3). Sin JavaScript se explica
+ * la limitación y se ofrece el temario.
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { routes } from "../ui/routes";
+---
+
+<BaseLayout
+  title="Diagnóstico"
+  description="Diagnóstico breve de cinco preguntas con recomendación de estudio."
+>
+  <div class="quiz-page">
+    <h1 class="quiz-title">Diagnóstico</h1>
+    <div data-quiz-root>
+      <noscript>
+        <p>
+          El diagnóstico interactivo necesita JavaScript. Puedes explorar
+          directamente el <a href={routes.temario}>temario</a>.
+        </p>
+      </noscript>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { createQuizComposition } from "../learning/composition/quiz";
+  import { mountQuiz } from "../ui/quiz-controller";
+  import { buildResultView, mountResults } from "../ui/results-view";
+
+  const roots = document.querySelectorAll<HTMLElement>("[data-quiz-root]");
+  for (const root of roots) {
+    const { ops, catalog, bank } = createQuizComposition();
+    let unmountResults: (() => void) | null = null;
+
+    const startQuiz = (): void => {
+      unmountResults?.();
+      unmountResults = null;
+      mountQuiz(root, ops, {
+        onComplete: (result, persistence) => {
+          const view = buildResultView(result, catalog, bank, persistence);
+          unmountResults = mountResults(root, view, { onRepeat: startQuiz });
+        },
+      });
+    };
+    startQuiz();
+  }
+</script>
+
+<style>
+  .quiz-page {
+    max-width: 70ch;
+    margin-inline: auto;
+    padding: calc(var(--header-scroll-offset) + var(--space-8)) var(--space-5)
+      var(--space-16);
+  }
+
+  .quiz-title {
+    font-size: var(--text-h2);
+    line-height: var(--leading-h2);
+    letter-spacing: var(--tracking-h2);
+    margin-bottom: var(--space-6);
+  }
+
+  .quiz-page :global(.quiz-progress) {
+    font-weight: 600;
+    color: var(--action);
+    font-size: var(--text-desc);
+    line-height: var(--leading-desc);
+  }
+
+  .quiz-page :global(.quiz-notice) {
+    margin-top: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-button);
+    background-color: var(--hero);
+    border: 1px solid var(--rule);
+    font-size: var(--text-desc);
+    line-height: var(--leading-desc);
+  }
+
+  .quiz-page :global(.quiz-group) {
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .quiz-page :global(.quiz-legend) {
+    padding: 0;
+  }
+
+  .quiz-page :global(.quiz-prompt) {
+    display: block;
+    font-size: var(--text-topic);
+    line-height: var(--leading-topic);
+    font-weight: 650;
+    color: var(--ink);
+  }
+
+  .quiz-page :global(.quiz-code) {
+    margin: var(--space-4) 0 0;
+    padding: var(--space-4);
+    border-radius: var(--radius-button);
+    background-color: #031b19;
+    color: #e6eeeb;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    overflow-x: auto;
+  }
+
+  .quiz-page :global(.quiz-options) {
+    margin-top: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .quiz-page :global(.quiz-option) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 44px;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-button);
+    background-color: #fff;
+    cursor: pointer;
+    font-size: var(--text-desc);
+    line-height: var(--leading-desc);
+  }
+
+  .quiz-page :global(.quiz-option:hover) {
+    border-color: var(--action);
+  }
+
+  .quiz-page :global(.quiz-option input) {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex: none;
+  }
+
+  .quiz-page :global(.quiz-error) {
+    margin-top: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-button);
+    background-color: var(--error-bg);
+    color: var(--error);
+    font-weight: 600;
+  }
+
+  .quiz-page :global(.quiz-nav) {
+    margin-top: var(--space-6);
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .quiz-page :global(.quiz-primary),
+  .quiz-page :global(.result-primary) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: var(--space-3) var(--space-6);
+    border: 0;
+    border-radius: var(--radius-button);
+    background-color: var(--action);
+    color: var(--on-action);
+    font-size: var(--text-button);
+    line-height: var(--leading-button);
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--duration-hover) var(--ease-out);
+  }
+
+  .quiz-page :global(.quiz-primary:hover),
+  .quiz-page :global(.result-primary:hover) {
+    background-color: var(--action-hover);
+  }
+
+  .quiz-page :global(.quiz-secondary),
+  .quiz-page :global(.result-secondary) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: var(--space-3) var(--space-6);
+    border: 1px solid var(--action);
+    border-radius: var(--radius-button);
+    background-color: transparent;
+    color: var(--action);
+    font-size: var(--text-button);
+    line-height: var(--leading-button);
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .quiz-page :global(.quiz-secondary:hover),
+  .quiz-page :global(.result-secondary:hover) {
+    background-color: rgb(1 64 57 / 8%);
+  }
+
+  .quiz-page :global(.quiz-nav .quiz-primary) {
+    margin-left: auto;
+  }
+
+  .quiz-page :global(.results-title) {
+    font-size: var(--text-h2);
+    line-height: var(--leading-h2);
+    letter-spacing: var(--tracking-h2);
+  }
+
+  .quiz-page :global(.result-headline) {
+    margin-top: var(--space-3);
+    font-size: var(--text-topic);
+    line-height: var(--leading-topic);
+    font-weight: 650;
+    color: var(--ink);
+  }
+
+  .quiz-page :global(.result-warning) {
+    margin-top: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-button);
+    background-color: var(--error-bg);
+    color: var(--error);
+    font-weight: 600;
+  }
+
+  .quiz-page :global(.result-recommendation) {
+    margin-top: var(--space-5);
+    padding: var(--space-5);
+    border-radius: var(--radius-panel);
+    background-color: var(--result);
+  }
+
+  .quiz-page :global(.result-score) {
+    font-weight: 650;
+    color: var(--ink);
+    font-size: var(--text-desc);
+    line-height: var(--leading-desc);
+  }
+
+  .quiz-page :global(.result-actions) {
+    margin-top: var(--space-4);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .quiz-page :global(.result-section-title) {
+    margin-top: var(--space-8);
+    font-size: var(--text-topic);
+    line-height: var(--leading-topic);
+    letter-spacing: normal;
+  }
+
+  .quiz-page :global(.result-topics) {
+    list-style: none;
+    margin: var(--space-3) 0 0;
+    padding: 0;
+  }
+
+  .quiz-page :global(.result-topic) {
+    padding-block: var(--space-3);
+    font-size: var(--text-desc);
+    line-height: var(--leading-desc);
+  }
+
+  .quiz-page :global(.result-topic + .result-topic) {
+    border-top: 1px solid var(--rule);
+  }
+
+  .quiz-page :global(.result-review) {
+    margin-top: var(--space-6);
+  }
+
+  .quiz-page :global(.result-review summary),
+  .quiz-page :global(.reveal summary) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-button);
+    background-color: var(--hero);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .quiz-page :global(.review-list) {
+    list-style: none;
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .quiz-page :global(.review-item) {
+    padding: var(--space-4);
+    border-radius: var(--radius-button);
+    border: 1px solid var(--rule);
+    background-color: #fff;
+  }
+
+  .quiz-page :global(.review-item--acierto .review-status) {
+    color: var(--success);
+  }
+
+  .quiz-page :global(.review-item--error .review-status) {
+    color: var(--error);
+  }
+
+  .quiz-page :global(.review-status) {
+    font-weight: 700;
+  }
+
+  .quiz-page :global(.review-prompt) {
+    margin-top: var(--space-2);
+    font-weight: 650;
+    color: var(--ink);
+  }
+
+  .quiz-page :global(.review-answer),
+  .quiz-page :global(.review-explanation) {
+    margin-top: var(--space-2);
+    font-size: var(--text-desc);
+    line-height: var(--leading-desc);
+  }
+
+  .quiz-page :global(.result-repeat) {
+    margin-top: var(--space-8);
+  }
+
+  .quiz-page :global(.quiz-link) {
+    color: var(--action);
+    font-weight: 600;
+  }
+</style>

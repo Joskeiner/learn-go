@@ -7,6 +7,12 @@ import { createStaticComposition } from "../learning/composition/static";
 
 const composition = createStaticComposition();
 const topicRows = composition.topicRows();
+// B:P19 inicio — índice mínimo para el panel (sin preguntas ni claves)
+const homeIndexJson = JSON.stringify(composition.homeIndex()).replace(
+  /</g,
+  "\\u003c",
+);
+// B:P19 fin
 // B:P12 fin
 ---
 
@@ -39,6 +45,20 @@ const topicRows = composition.topicRows();
     </section>
   </div>
   <!-- B:P12 fin -->
+  <!-- B:P19 inicio — índice mínimo y actualización del panel al volver -->
+  <script type="application/json" id="home-index" set:html={homeIndexJson} />
+  <script>
+    import { createHomeProgress } from "../learning/composition/home";
+    import { mountHomePanel } from "../ui/home-controller";
+
+    const indexEl = document.getElementById("home-index");
+    const panel = document.querySelector<HTMLElement>("[data-diagnostic-panel]");
+    if (indexEl && panel) {
+      const index = JSON.parse(indexEl.textContent ?? "{}");
+      mountHomePanel(panel, createHomeProgress(index), index);
+    }
+  </script>
+  <!-- B:P19 fin -->
 </BaseLayout>
 
 <style>

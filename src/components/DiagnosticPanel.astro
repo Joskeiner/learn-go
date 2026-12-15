@@ -23,7 +23,11 @@ const actionLabel = recommendation
   : "Empezar diagnóstico";
 ---
 
-<section class="diagnostic-panel" aria-labelledby="diagnostico-panel-titulo">
+<section
+  class="diagnostic-panel"
+  aria-labelledby="diagnostico-panel-titulo"
+  data-diagnostic-panel
+>
   <h2 id="diagnostico-panel-titulo" class="panel-title">
     ¿Qué necesitas reforzar?
   </h2>
@@ -46,8 +50,8 @@ const actionLabel = recommendation
       </div>
     )
   }
-  <a class="panel-action" href={routes.diagnostic}>
-    {actionLabel} <span aria-hidden="true">→</span>
+  <a class="panel-action" href={routes.diagnostic} data-panel-action>
+    <span data-panel-action-text>{actionLabel}</span> <span aria-hidden="true">→</span>
   </a>
 </section>
 

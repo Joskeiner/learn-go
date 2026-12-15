@@ -5,6 +5,7 @@
  */
 import type { Attempt, Question, Result } from "../domain/model";
 import { evaluate } from "../domain/evaluate";
+import { isResultCompatible } from "./compat";
 import type {
   DiagnosticOperations,
   DiagnosticStart,
@@ -46,20 +47,12 @@ export function createDiagnostic(deps: DiagnosticDeps): DiagnosticOperations {
 
   function isCompatible(result: Result, bank: QuizBank): boolean {
     const { concepts, topics } = deps.catalog.readCatalog();
-    const questionIds = new Set(bank.questions.map((q) => q.id));
-    const conceptIds = new Set(concepts.map((c) => c.id));
-    const topicIds = new Set(topics.map((t) => t.id));
-    if (result.quizVersion !== bank.quizVersion) return false;
-    if (!result.questionIds.every((id) => questionIds.has(id))) return false;
-    if (!result.byTopic.every((t) => topicIds.has(t.topicId))) return false;
-    if (!result.byConcept.every((c) => conceptIds.has(c.conceptId))) return false;
-    if (
-      result.recommendation &&
-      !conceptIds.has(result.recommendation.conceptId)
-    ) {
-      return false;
-    }
-    return true;
+    return isResultCompatible(result, {
+      quizVersion: bank.quizVersion,
+      questionIds: bank.questions.map((q) => q.id),
+      topicIds: topics.map((t) => t.id),
+      conceptIds: concepts.map((c) => c.id),
+    });
   }
 
   function lastResult(): Result | null {
