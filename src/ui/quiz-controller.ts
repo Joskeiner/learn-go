@@ -116,7 +116,7 @@ export function mountQuiz(
 ): () => void {
   let state: QuizFlowState | null = null;
   let notice: string | null = null;
-  let stale = false;
+  let stale: boolean;
   let firstRender = true;
 
   const focusPrompt = (): void => {

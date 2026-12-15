@@ -214,3 +214,299 @@ describe("P18 · Controlador DOM del examen", () => {
     );
   });
 });
+
+describe("P18 · Controlador DOM · bordes y seguridad", () => {
+  it("escapa enunciado, código y opciones con HTML hostil", () => {
+    const hostile: QuizBank = {
+      ...quizBank,
+      questions: quizBank.questions.map((q, i) =>
+        i === 0
+          ? {
+              ...q,
+              prompt: '<script>alert("x")</script> & "pregunta"',
+              code: '<img src=x onerror="alert(1)">',
+              options: q.options.map((o, j) =>
+                j === 0 ? { ...o, text: "<b>Opción</b> & más" } : o
+              ),
+            }
+          : q
+      ),
+    };
+    const { root, cleanup } = setup(hostile);
+    expect(root.querySelector("script")).toBeNull();
+    expect(root.querySelector("img")).toBeNull();
+    expect(root.querySelector("[data-quiz-prompt]")!.textContent).toContain(
+      '<script>alert("x")</script> & "pregunta"'
+    );
+    expect(root.querySelector(".quiz-code code")!.textContent).toContain(
+      "<img"
+    );
+    expect(root.querySelector(".quiz-option span")!.textContent).toBe(
+      "<b>Opción</b> & más"
+    );
+    cleanup();
+  });
+
+  it("pregunta sin código no renderiza bloque de código", () => {
+    const noCode: QuizBank = {
+      ...quizBank,
+      questions: quizBank.questions.map((q) => {
+        const { code: _code, ...rest } = q;
+        return rest;
+      }),
+    };
+    const { root, cleanup } = setup(noCode);
+    expect(root.querySelector(".quiz-code")).toBeNull();
+    cleanup();
+  });
+
+  it("error de validación del núcleo salta a la pregunta afectada", () => {
+    const window = new Window();
+    const root = window.document.createElement("div");
+    window.document.body.appendChild(root);
+    const ops = {
+      startDiagnostic: () => ({
+        kind: "ready" as const,
+        quizVersion: quizBank.quizVersion,
+        questions: quizBank.initialSelection.map((id) => {
+          const q = quizBank.questions.find((item) => item.id === id)!;
+          return {
+            id: q.id,
+            conceptId: q.conceptId,
+            prompt: q.prompt,
+            options: q.options,
+          };
+        }),
+        reusedSelection: false,
+      }),
+      finishDiagnostic: () => ({
+        kind: "invalid" as const,
+        questionId: "q-i09",
+        reason: "missing-answer" as const,
+      }),
+      getLastResult: () => null,
+    };
+    const cleanup = mountQuiz(root, ops, { onComplete: () => {} });
+    // Avanzar hasta el final con respuestas y pedir resultados.
+    for (let i = 0; i < 5; i++) {
+      const input = root.querySelector<HTMLInputElement>(
+        'input[name="quiz-respuesta"]'
+      )!;
+      input.checked = true;
+      input.dispatchEvent(
+        new (window as Window).Event("change", { bubbles: true })
+      );
+      click(root.querySelector("[data-quiz-next]"));
+    }
+    // El núcleo señaló q-i09 (índice 2): el controlador vuelve ahí con error.
+    expect(root.querySelector("[data-quiz-progress]")!.textContent).toBe(
+      "Pregunta 3 de 5"
+    );
+    expect(
+      (root.querySelector("[data-quiz-error]") as HTMLElement).hidden
+    ).toBe(false);
+    cleanup();
+  });
+
+  it("error del núcleo con pregunta fuera de la selección no rompe el paso", () => {
+    const window = new Window();
+    const root = window.document.createElement("div");
+    window.document.body.appendChild(root);
+    const ops = {
+      startDiagnostic: () => ({
+        kind: "ready" as const,
+        quizVersion: quizBank.quizVersion,
+        questions: quizBank.initialSelection.map((id) => {
+          const q = quizBank.questions.find((item) => item.id === id)!;
+          return {
+            id: q.id,
+            conceptId: q.conceptId,
+            prompt: q.prompt,
+            options: q.options,
+          };
+        }),
+        reusedSelection: false,
+      }),
+      finishDiagnostic: () => ({
+        kind: "invalid" as const,
+        questionId: "q-fuera",
+        reason: "unknown-question" as const,
+      }),
+      getLastResult: () => null,
+    };
+    const cleanup = mountQuiz(root, ops, { onComplete: () => {} });
+    for (let i = 0; i < 5; i++) {
+      const input = root.querySelector<HTMLInputElement>(
+        'input[name="quiz-respuesta"]'
+      )!;
+      input.checked = true;
+      input.dispatchEvent(
+        new (window as Window).Event("change", { bubbles: true })
+      );
+      click(root.querySelector("[data-quiz-next]"));
+    }
+    expect(root.querySelector("[data-quiz-progress]")!.textContent).toBe(
+      "Pregunta 5 de 5"
+    );
+    cleanup();
+  });
+
+  it("el aviso de versión caducada enfoca el botón de reinicio", () => {
+    const window = new Window();
+    const root = window.document.createElement("div");
+    window.document.body.appendChild(root);
+    let version = quizBank.quizVersion;
+    const ops = createDiagnostic({
+      quiz: {
+        readQuiz: () => ({ ...quizBank, quizVersion: version }),
+      },
+      catalog: { readCatalog: () => catalogData },
+      progress: memoryStore(),
+    });
+    const cleanup = mountQuiz(root, ops, { onComplete: () => {} });
+    for (let i = 0; i < 4; i++) {
+      choose(root, "a");
+      click(root.querySelector("[data-quiz-next]"));
+    }
+    choose(root, "a");
+    version = "otra-version";
+    click(root.querySelector("[data-quiz-next]"));
+    expect(window.document.activeElement).toBe(
+      root.querySelector("[data-quiz-restart]")
+    );
+    cleanup();
+  });
+
+  it("retroceder también mueve el foco al enunciado", () => {
+    const { root, document, cleanup } = setup();
+    choose(root, "a");
+    click(root.querySelector("[data-quiz-next]"));
+    click(root.querySelector("[data-quiz-prev]"));
+    expect(document.activeElement).toBe(
+      root.querySelector("[data-quiz-prompt]")
+    );
+    cleanup();
+  });
+
+  it("un change sobre otro control no altera la respuesta", () => {
+    const { root, cleanup } = setup();
+    const stray = root.ownerDocument.createElement("input");
+    stray.name = "otro-campo";
+    stray.value = "z";
+    root.appendChild(stray);
+    stray.dispatchEvent(
+      new (root.ownerDocument.defaultView as Window).Event("change", {
+        bubbles: true,
+      })
+    );
+    click(root.querySelector("[data-quiz-next]"));
+    // Sigue sin respuesta: aparece el error de omisión.
+    expect(
+      (root.querySelector("[data-quiz-error]") as HTMLElement).hidden
+    ).toBe(false);
+    cleanup();
+  });
+});
+
+describe("P18 · Controlador DOM · presentación fina", () => {
+  it("el montaje inicial no roba el foco ni muestra error o aviso", () => {
+    const { root, document, cleanup } = setup();
+    expect(document.activeElement).not.toBe(
+      root.querySelector("[data-quiz-prompt]")
+    );
+    expect(
+      (root.querySelector("[data-quiz-error]") as HTMLElement).hidden
+    ).toBe(true);
+    expect(root.querySelector("[data-quiz-notice]")).toBeNull();
+    expect(root.querySelectorAll("input:checked")).toHaveLength(0);
+    expect(root.innerHTML).not.toContain("Stryker");
+    cleanup();
+  });
+
+  it("solo la opción elegida queda marcada (una a la vez)", () => {
+    const { root, cleanup } = setup();
+    choose(root, "b");
+    click(root.querySelector("[data-quiz-next]"));
+    click(root.querySelector("[data-quiz-prev]"));
+    expect(root.querySelectorAll("input:checked")).toHaveLength(1);
+    choose(root, "__duda__");
+    expect(root.querySelectorAll("input:checked")).toHaveLength(1);
+    expect(root.innerHTML).not.toContain("Stryker");
+    cleanup();
+  });
+
+  it("las opciones se renderizan contiguas sin texto intercalado", () => {
+    const { root, cleanup } = setup();
+    const labels = root.querySelectorAll(".quiz-option");
+    expect(labels).toHaveLength(4);
+    expect(root.innerHTML).toMatch(/<\/label>\s*<label class="quiz-option/);
+    expect(root.textContent).not.toContain("Stryker");
+    cleanup();
+  });
+
+  it("con aviso de repetición el texto es exactamente el esperado", () => {
+    const bank: QuizBank = { ...quizBank, variants: {} };
+    const { root, ops, cleanup } = setup(bank);
+    answerAllCorrect(root, bank);
+    cleanup();
+    const cleanup2 = mountQuiz(root, ops, { onComplete: () => {} });
+    const notice = root.querySelector("[data-quiz-notice]")!;
+    expect(notice.textContent).toBe(
+      "No hay fragmentos nuevos disponibles: se repetirá la misma selección de preguntas."
+    );
+    expect(root.textContent).not.toContain("Stryker");
+    cleanup2();
+  });
+
+  it("tras versión caducada los controles del paso ya no operan", () => {
+    const window = new Window();
+    const root = window.document.createElement("div");
+    window.document.body.appendChild(root);
+    let version = quizBank.quizVersion;
+    const ops = createDiagnostic({
+      quiz: { readQuiz: () => ({ ...quizBank, quizVersion: version }) },
+      catalog: { readCatalog: () => catalogData },
+      progress: memoryStore(),
+    });
+    const cleanup = mountQuiz(root, ops, { onComplete: () => {} });
+    for (let i = 0; i < 4; i++) {
+      choose(root, "a");
+      click(root.querySelector("[data-quiz-next]"));
+    }
+    choose(root, "a");
+    version = "nueva";
+    click(root.querySelector("[data-quiz-next]"));
+    // Inyectar controles falsos: el controlador debe ignorarlos en estado caducado.
+    const fakeNext = window.document.createElement("button");
+    fakeNext.setAttribute("data-quiz-next", "");
+    root.appendChild(fakeNext);
+    fakeNext.click();
+    expect(root.querySelector("[data-quiz-restart]")).not.toBeNull();
+    expect(root.textContent).not.toContain("Stryker");
+    // Reiniciar: el nuevo intento no roba el foco al enunciado.
+    click(root.querySelector("[data-quiz-restart]"));
+    expect(window.document.activeElement).not.toBe(
+      root.querySelector("[data-quiz-prompt]")
+    );
+    cleanup();
+  });
+
+  it("en estado no disponible los eventos no producen fallos", () => {
+    const empty: QuizBank = { ...quizBank, questions: [], initialSelection: [] };
+    const { root, window, cleanup } = setup(empty);
+    const input = window.document.createElement("input");
+    input.name = "quiz-respuesta";
+    input.value = "a";
+    root.appendChild(input);
+    input.dispatchEvent(
+      new (window as Window).Event("change", { bubbles: true })
+    );
+    const fakeNext = window.document.createElement("button");
+    fakeNext.setAttribute("data-quiz-next", "");
+    root.appendChild(fakeNext);
+    fakeNext.click();
+    expect(root.textContent).toContain("Diagnóstico no disponible");
+    expect(root.textContent).not.toContain("Stryker");
+    cleanup();
+  });
+});

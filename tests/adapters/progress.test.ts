@@ -166,3 +166,81 @@ describe("P17 · Adaptador de progreso en memoria", () => {
     expect(progress.load()).toEqual(validResult);
   });
 });
+
+describe("P17 · Validación estructural fina", () => {
+  const envelope = (result: unknown) =>
+    JSON.stringify({ schemaVersion: 1, result });
+
+  it("rechaza recuentos no enteros, negativos o con aciertos > total", () => {
+    const cases = [
+      { ...validResult, byTopic: [{ topicId: "memoria", correct: 0.5, total: 1 }] },
+      { ...validResult, byTopic: [{ topicId: "memoria", correct: -1, total: 1 }] },
+      { ...validResult, byTopic: [{ topicId: "memoria", correct: 2, total: 1 }] },
+      { ...validResult, byTopic: [{ topicId: "memoria", correct: "0", total: 1 }] },
+      { ...validResult, byConcept: [{ conceptId: "x", topicId: "m", correct: 1, total: 0 }] },
+      { ...validResult, byConcept: [{ conceptId: "x", correct: 0, total: 1 }] },
+      { ...validResult, byTopic: [null] },
+      { ...validResult, byTopic: "no-array" },
+      { ...validResult, byConcept: [42] },
+    ];
+    for (const result of cases) {
+      const progress = createBrowserProgress(() => fakeStorage(envelope(result)));
+      expect(progress.load()).toBeNull();
+    }
+  });
+
+  it("rechaza revisión con tipos incorrectos", () => {
+    const item = validResult.review[0]!;
+    const cases = [
+      { ...validResult, review: [{ ...item, questionId: 3 }] },
+      { ...validResult, review: [{ ...item, conceptId: null }] },
+      { ...validResult, review: [{ ...item, chosenOptionId: 7 }] },
+      { ...validResult, review: [{ ...item, correctOptionId: false }] },
+      { ...validResult, review: [{ ...item, explanation: {} }] },
+      { ...validResult, review: [null] },
+      { ...validResult, review: "no-array" },
+    ];
+    for (const result of cases) {
+      const progress = createBrowserProgress(() => fakeStorage(envelope(result)));
+      expect(progress.load()).toBeNull();
+    }
+  });
+
+  it("rechaza recomendación y campos raíz con tipos incorrectos", () => {
+    const cases = [
+      { ...validResult, recommendation: { kind: "refuerzo", conceptId: 9 } },
+      { ...validResult, recommendation: "refuerzo" },
+      { ...validResult, recommendation: [] },
+      { ...validResult, questionIds: [1] },
+      { ...validResult, quizVersion: null },
+      [validResult],
+      null,
+      "resultado",
+    ];
+    for (const result of cases) {
+      const progress = createBrowserProgress(() => fakeStorage(envelope(result)));
+      expect(progress.load()).toBeNull();
+    }
+  });
+
+  it("rechaza envolvente que no es objeto", () => {
+    for (const raw of ["[]", '"texto"', "7", "null"]) {
+      const progress = createBrowserProgress(() => fakeStorage(raw));
+      expect(progress.load()).toBeNull();
+    }
+  });
+
+  it("acepta revisión con duda (chosenOptionId null) y recomendación null", () => {
+    const result = {
+      ...validResult,
+      review: validResult.review.map((r) => ({
+        ...r,
+        status: "duda",
+        chosenOptionId: null,
+      })),
+      recommendation: null,
+    };
+    const progress = createBrowserProgress(() => fakeStorage(envelope(result)));
+    expect(progress.load()).toEqual(result);
+  });
+});

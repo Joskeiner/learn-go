@@ -180,3 +180,82 @@ describe("P19 · Panel de portada con el último resultado", () => {
     expect(buildIndex).not.toContain("options");
   });
 });
+
+describe("P19 · Panel de portada · bordes", () => {
+  it("profundización usa el verbo Profundizar", () => {
+    const base = makeAttempt();
+    const result = evaluate(
+      base,
+      { questions: quizBank.questions, concepts, topics }
+    );
+    const view = recommendationView(result, index)!;
+    expect(view.label).toBe("Concurrencia · Profundizar Cierre de canales");
+  });
+
+  it("lección especial enlaza a la ficha especial", () => {
+    const specialIndex: HomeIndex = {
+      ...index,
+      concepts: index.concepts.map((c) =>
+        c.id === "slices-capacidad"
+          ? { ...c, lessonKind: "especial" as const }
+          : c
+      ),
+    };
+    const view = recommendationView(resultRecommendingSlices(), specialIndex)!;
+    expect(view.lessonHref).toBe(
+      "/lecciones-especiales/leccion-slices-capacidad/"
+    );
+  });
+
+  it("recomendación con concepto eliminado devuelve null", () => {
+    const result = {
+      ...resultRecommendingSlices(),
+      recommendation: { kind: "refuerzo" as const, conceptId: "eliminado" },
+    };
+    expect(recommendationView(result, index)).toBeNull();
+  });
+
+  it("resultado sin recomendación devuelve null", () => {
+    const result = { ...resultRecommendingSlices(), recommendation: null };
+    expect(recommendationView(result, index)).toBeNull();
+  });
+
+  it("la franja escapa el texto del concepto", () => {
+    const hostileIndex: HomeIndex = {
+      ...index,
+      concepts: index.concepts.map((c) =>
+        c.id === "slices-capacidad"
+          ? { ...c, title: '<img src=x onerror="alert(1)">' }
+          : c
+      ),
+    };
+    const { root } = buildPanel();
+    const progress = createHomeProgress(hostileIndex, () =>
+      storageWith(resultRecommendingSlices())
+    );
+    const cleanup = mountHomePanel(root, progress, hostileIndex, {
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    });
+    expect(root.querySelector("img")).toBeNull();
+    expect(root.querySelector("[data-recommendation]")!.textContent).toContain(
+      "<img"
+    );
+    cleanup();
+  });
+
+  it("panel sin enlace de acción no falla al sincronizar", () => {
+    const window = new Window();
+    const root = window.document.createElement("section");
+    window.document.body.appendChild(root);
+    const progress = createHomeProgress(index, () =>
+      storageWith(resultRecommendingSlices())
+    );
+    const cleanup = mountHomePanel(root, progress, index, {
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    });
+    expect(root.querySelector("[data-recommendation]")).toBeNull();
+    cleanup();
+  });
+});

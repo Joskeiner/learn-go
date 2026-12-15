@@ -159,8 +159,10 @@ describe("P12 · Adaptador del banco del examen", () => {
     expect(() => createLocalQuiz(repeated, catalog)).toThrow(repeated.selection[0]!);
 
     const sameConcept = cloneQuiz();
-    sameConcept.selection[3] = "q-r04-v2"; // mismo concepto que q-r04, repetido después
-    expect(() => createLocalQuiz(sameConcept, catalog)).toThrow("q-r04-v2");
+    sameConcept.selection = [...sameConcept.selection, "q-r04-v2"]; // concepto slices repetido
+    expect(() => createLocalQuiz(sameConcept, catalog)).toThrow(
+      "Banco: la selección repite el concepto de la pregunta «q-r04-v2»."
+    );
   });
 
   it("variantes deben existir, ser del concepto declarado y no estar en la selección", () => {
@@ -185,5 +187,154 @@ describe("P12 · Adaptador del banco del examen", () => {
     const data = cloneQuiz();
     data.quizVersion = "";
     expect(() => createLocalQuiz(data, catalog)).toThrow("versión");
+  });
+});
+
+describe("P12 · Mensajes de error exactos (detienen la compilación)", () => {
+  it("los mensajes identifican tipo, ID y causa", () => {
+    const dup = clone();
+    dup.topics.push({ ...dup.topics[0]! });
+    expect(() => createLocalCatalog(dup)).toThrow(
+      "Catálogo: tema con ID duplicado «concurrencia»."
+    );
+
+    const badTopic = clone();
+    badTopic.concepts[0]!.topicId = "tema-fantasma";
+    expect(() => createLocalCatalog(badTopic)).toThrow(
+      "Catálogo: concepto «canales-cierre» refiere el tema desconocido «tema-fantasma»."
+    );
+
+    const noSource = clone();
+    noSource.lessons[0]!.kind = "especial";
+    expect(() => createLocalCatalog(noSource)).toThrow(
+      "Catálogo: la lección especial «leccion-canales-cierre» necesita su fuente original."
+    );
+
+    const catalog = createLocalCatalog(sampleContent);
+    const badKey = cloneQuiz();
+    badKey.questions[0]!.correctId = "z";
+    expect(() => createLocalQuiz(badKey, catalog)).toThrow(
+      "Banco: la clave de «q-r05» no es una de sus opciones."
+    );
+
+    const emptyVersion = cloneQuiz();
+    emptyVersion.quizVersion = "";
+    expect(() => createLocalQuiz(emptyVersion, catalog)).toThrow(
+      "Banco: la versión del examen no puede estar vacía."
+    );
+
+    const dupQuestion = cloneQuiz();
+    dupQuestion.questions.push({ ...dupQuestion.questions[0]! });
+    expect(() => createLocalQuiz(dupQuestion, catalog)).toThrow(
+      "Banco: pregunta con ID duplicado «q-r05»."
+    );
+
+    const wrongVariant = cloneQuiz();
+    wrongVariant.variants["espera-de-tareas"] = ["q-r04-v2"];
+    expect(() => createLocalQuiz(wrongVariant, catalog)).toThrow(
+      "Banco: la variante «q-r04-v2» no evalúa el concepto «espera-de-tareas»."
+    );
+
+    const inSelection = cloneQuiz();
+    inSelection.variants["slices-capacidad"] = ["q-r04"];
+    expect(() => createLocalQuiz(inSelection, catalog)).toThrow(
+      "Banco: la variante «q-r04» ya forma parte de la selección inicial."
+    );
+  });
+});
+
+describe("P12 · Validaciones aisladas con mensaje exacto", () => {
+  const catalog = createLocalCatalog(sampleContent);
+
+  it("duplicados de concepto, lección y práctica nombran su tipo", () => {
+    const dupConcept = clone();
+    dupConcept.concepts.push({ ...dupConcept.concepts[0]! });
+    expect(() => createLocalCatalog(dupConcept)).toThrow(
+      "Catálogo: concepto con ID duplicado «canales-cierre»."
+    );
+    const dupLesson = clone();
+    dupLesson.lessons.push({ ...dupLesson.lessons[0]! });
+    expect(() => createLocalCatalog(dupLesson)).toThrow(
+      "Catálogo: lección con ID duplicado «leccion-canales-cierre»."
+    );
+    const dupLab = clone();
+    dupLab.labs.push({ ...dupLab.labs[0]! });
+    expect(() => createLocalCatalog(dupLab)).toThrow(
+      "Catálogo: práctica con ID duplicado «lab-canales-cierre»."
+    );
+  });
+
+  it("lección que lista un concepto que apunta a otra lección se detecta", () => {
+    const data = clone();
+    // La lección de espera lista también canales-cierre, que apunta a otra.
+    data.lessons[1]!.conceptIds = ["espera-de-tareas", "canales-cierre"];
+    expect(() => createLocalCatalog(data)).toThrow(
+      "Catálogo: concepto «canales-cierre» no apunta a la lección «leccion-espera-de-tareas»."
+    );
+  });
+
+  it("práctica cuyo concepto no la referencia se detecta con su mensaje", () => {
+    const data = clone();
+    data.labs[0]!.conceptId = "slices-capacidad";
+    expect(() => createLocalCatalog(data)).toThrow(
+      "Catálogo: práctica «lab-canales-cierre» no corresponde al concepto «slices-capacidad»."
+    );
+  });
+
+  it("práctica con concepto desconocido se detecta", () => {
+    const data = clone();
+    data.labs[0]!.conceptId = "concepto-fantasma";
+    expect(() => createLocalCatalog(data)).toThrow(
+      "Catálogo: práctica «lab-canales-cierre» no corresponde al concepto «concepto-fantasma»."
+    );
+  });
+
+  it("concepto cuya lección existe pero no lo lista se detecta", () => {
+    const data = clone();
+    // Aislar el chequeo del bucle de conceptos: la lección original ya no
+    // lista a canales-cierre y este apunta a la lección de espera.
+    data.lessons[0]!.conceptIds = [];
+    data.concepts[0]!.lessonId = "leccion-espera-de-tareas";
+    expect(() => createLocalCatalog(data)).toThrow(
+      "Catálogo: concepto «canales-cierre» no enlaza con la lección «leccion-espera-de-tareas»."
+    );
+  });
+
+  it("concepto cuya práctica existe pero es de otro concepto se detecta", () => {
+    const data = clone();
+    // Aislar el chequeo: retirar la práctica original del catálogo.
+    data.labs = data.labs.filter((l) => l.id !== "lab-canales-cierre");
+    data.concepts[0]!.labId = "lab-slices-capacidad";
+    expect(() => createLocalCatalog(data)).toThrow(
+      "Catálogo: concepto «canales-cierre» no enlaza con la práctica «lab-slices-capacidad»."
+    );
+  });
+
+  it("variante de concepto desconocido y variante inexistente: mensajes exactos", () => {
+    const unknownConcept = cloneQuiz();
+    unknownConcept.variants["concepto-fantasma"] = ["q-r04-v2"];
+    expect(() => createLocalQuiz(unknownConcept, catalog)).toThrow(
+      "Banco: variantes del concepto desconocido «concepto-fantasma»."
+    );
+    const missing = cloneQuiz();
+    missing.variants["slices-capacidad"] = ["q-fantasma"];
+    expect(() => createLocalQuiz(missing, catalog)).toThrow(
+      "Banco: variante con pregunta desconocida «q-fantasma»."
+    );
+    const dupOption = cloneQuiz();
+    dupOption.questions[0]!.options.push({ id: "a", text: "repetida" });
+    expect(() => createLocalQuiz(dupOption, catalog)).toThrow(
+      "Banco: pregunta «q-r05» con opción duplicada «a»."
+    );
+    const unknownSelection = cloneQuiz();
+    unknownSelection.selection[0] = "q-fantasma";
+    expect(() => createLocalQuiz(unknownSelection, catalog)).toThrow(
+      "Banco: la selección refiere la pregunta desconocida «q-fantasma»."
+    );
+    const repeatedConcept = cloneQuiz();
+    repeatedConcept.selection = [...repeatedConcept.selection, "q-r04-v2"];
+    expect(() => createLocalQuiz(repeatedConcept, catalog)).toThrow(
+      "Banco: la selección repite el concepto de la pregunta «q-r04-v2»."
+    );
   });
 });
