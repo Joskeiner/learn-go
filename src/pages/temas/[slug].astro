@@ -1,0 +1,126 @@
+---
+/**
+ * P13 · Página de tema: conceptos del tema con acceso a su lección y
+ * práctica, y regreso al temario de portada.
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { createStaticComposition } from "../../learning/composition/static";
+import { routes } from "../../ui/routes";
+
+export function getStaticPaths() {
+  const composition = createStaticComposition();
+  return composition.topicRows().map((row) => ({
+    params: { slug: row.id },
+    props: { view: composition.topicView(row.id) },
+  }));
+}
+
+const { view } = Astro.props;
+const { topic, concepts } = view;
+---
+
+<BaseLayout title={topic.title} description={topic.summary}>
+  <article class="topic-page">
+    <a class="back-link" href={routes.temario}>
+      <span aria-hidden="true">←</span> Temario
+    </a>
+    <h1>{topic.title}</h1>
+    <p class="topic-summary">{topic.summary}</p>
+
+    <ul class="concept-list">
+      {
+        concepts.map(({ concept, lessonHref, labHref }) => (
+          <li class="concept-item">
+            <h2 class="concept-title">{concept.title}</h2>
+            <p class="concept-links">
+              <a class="concept-link" href={lessonHref}>
+                Ver lección
+              </a>
+              <a class="concept-link" href={labHref}>
+                Practicar
+              </a>
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </article>
+</BaseLayout>
+
+<style>
+  .topic-page {
+    max-width: 70ch;
+    margin-inline: auto;
+    padding: calc(var(--header-scroll-offset) + var(--space-8)) var(--space-5)
+      var(--space-16);
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    color: var(--action);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .back-link:hover {
+    text-decoration: underline;
+  }
+
+  h1 {
+    margin-top: var(--space-4);
+    font-size: var(--text-h2);
+    line-height: var(--leading-h2);
+    letter-spacing: var(--tracking-h2);
+  }
+
+  .topic-summary {
+    margin-top: var(--space-3);
+    font-size: var(--text-desc);
+    line-height: var(--leading-desc);
+  }
+
+  .concept-list {
+    list-style: none;
+    margin: var(--space-8) 0 0;
+    padding: 0;
+  }
+
+  .concept-item {
+    padding-block: var(--space-5);
+  }
+
+  .concept-item + .concept-item {
+    border-top: 1px solid var(--rule);
+  }
+
+  .concept-title {
+    font-size: var(--text-topic);
+    line-height: var(--leading-topic);
+    font-weight: 650;
+    letter-spacing: normal;
+  }
+
+  .concept-links {
+    margin-top: var(--space-2);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+  }
+
+  .concept-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--action);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .concept-link:hover {
+    color: var(--action-hover);
+  }
+</style>

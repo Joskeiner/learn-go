@@ -1,5 +1,13 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+// B:P12 inicio — la portada usa el catálogo estático
+import TopicList from "../components/TopicList.astro";
+import DiagnosticPanel from "../components/DiagnosticPanel.astro";
+import { createStaticComposition } from "../learning/composition/static";
+
+const composition = createStaticComposition();
+const topicRows = composition.topicRows();
+// B:P12 fin
 ---
 
 <BaseLayout>
@@ -15,17 +23,22 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     </div>
   </section>
 
-  <section id="temario" class="section-shell" tabindex="-1" aria-labelledby="temario-titulo">
-    <div class="shell-inner">
-      <h2 id="temario-titulo">Temas avanzados</h2>
-    </div>
-  </section>
+  <!-- B:P12 inicio — temario y diagnóstico con datos del catálogo -->
+  <div class="lower-grid">
+    <section id="temario" class="section-shell" tabindex="-1" aria-labelledby="temario-titulo">
+      <div class="shell-inner">
+        <h2 id="temario-titulo">Temas avanzados</h2>
+        <TopicList rows={topicRows} />
+      </div>
+    </section>
 
-  <section class="section-shell" aria-labelledby="diagnostico-titulo">
-    <div class="shell-inner">
-      <h2 id="diagnostico-titulo">¿Qué necesitas reforzar?</h2>
-    </div>
-  </section>
+    <section class="section-shell diagnostic-shell" aria-labelledby="diagnostico-panel-titulo">
+      <div class="shell-inner">
+        <DiagnosticPanel />
+      </div>
+    </section>
+  </div>
+  <!-- B:P12 fin -->
 </BaseLayout>
 
 <style>
@@ -60,4 +73,49 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       padding-inline: 3.4%;
     }
   }
+
+  /* B:P12 inicio — cuadrícula del temario y el diagnóstico (§4) */
+  .lower-grid {
+    max-width: var(--container-max);
+    margin-inline: auto;
+  }
+
+  #temario h2 {
+    margin-bottom: var(--space-4);
+  }
+
+  @media (min-width: 1200px) {
+    .lower-grid {
+      display: grid;
+      grid-template-columns: 1.28fr 1fr;
+      gap: var(--space-12);
+      align-items: start;
+    }
+
+    .lower-grid .section-shell {
+      padding-inline: 0;
+    }
+
+    .lower-grid {
+      padding-inline: 3.4%;
+    }
+  }
+
+  @media (min-width: 960px) and (max-width: 1199px) {
+    .lower-grid {
+      display: grid;
+      grid-template-columns: 1.28fr 1fr;
+      gap: var(--space-6);
+      align-items: start;
+    }
+
+    .lower-grid .section-shell {
+      padding-inline: 0;
+    }
+
+    .lower-grid {
+      padding-inline: var(--space-8);
+    }
+  }
+  /* B:P12 fin */
 </style>

@@ -1,0 +1,177 @@
+---
+/**
+ * P14 · Práctica guiada (§7.1): ejemplo, predicción, comprobación con
+ * explicación y variación; regreso a la lección correspondiente.
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { createStaticComposition } from "../../learning/composition/static";
+import { routes } from "../../ui/routes";
+
+export function getStaticPaths() {
+  const composition = createStaticComposition();
+  return composition.queries.listLabs().map((lab) => ({
+    params: { slug: lab.id },
+    props: { view: composition.labView(lab.id) },
+  }));
+}
+
+const { view } = Astro.props;
+const { lab, lessonHref, topicTitle, topicHref } = view;
+---
+
+<BaseLayout title={lab.title} description={lab.prediction}>
+  <article class="lab-page">
+    <p class="lab-crumbs">
+      <a class="back-link" href={routes.labs}>
+        <span aria-hidden="true">←</span> Laboratorios
+      </a>
+      {
+        topicHref && (
+          <a class="back-link" href={topicHref}>
+            {topicTitle}
+          </a>
+        )
+      }
+    </p>
+    <h1>{lab.title}</h1>
+
+    <p class="lab-prediction">{lab.prediction}</p>
+    <pre class="code-block" tabindex="0"><code>{lab.code}</code></pre>
+
+    <details class="reveal">
+      <summary>Comprobar predicción</summary>
+      <h2 class="answer-title">Salida verificada</h2>
+      <pre class="code-block output" tabindex="0"><code>{lab.answer}</code></pre>
+      <p class="lab-explanation">{lab.explanation}</p>
+      <h2 class="answer-title">Qué cambia si…</h2>
+      <p class="lab-explanation">{lab.variation}</p>
+    </details>
+
+    {
+      lessonHref && (
+        <a class="lesson-button" href={lessonHref}>
+          Volver a la lección <span aria-hidden="true">→</span>
+        </a>
+      )
+    }
+  </article>
+</BaseLayout>
+
+<style>
+  .lab-page {
+    max-width: 70ch;
+    margin-inline: auto;
+    padding: calc(var(--header-scroll-offset) + var(--space-8)) var(--space-5)
+      var(--space-16);
+  }
+
+  .lab-crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    color: var(--action);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .back-link:hover {
+    text-decoration: underline;
+  }
+
+  h1 {
+    margin-top: var(--space-4);
+    font-size: var(--text-h2);
+    line-height: var(--leading-h2);
+    letter-spacing: var(--tracking-h2);
+  }
+
+  .lab-prediction {
+    margin-top: var(--space-6);
+    font-size: var(--text-topic);
+    line-height: var(--leading-topic);
+    font-weight: 650;
+    color: var(--ink);
+  }
+
+  .code-block {
+    margin: var(--space-5) 0 0;
+    padding: var(--space-4);
+    border-radius: var(--radius-button);
+    background-color: #031b19;
+    color: #e6eeeb;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    overflow-x: auto;
+  }
+
+  .code-block.output {
+    background-color: var(--hero);
+    color: var(--body);
+    border: 1px solid var(--rule);
+  }
+
+  .reveal {
+    margin-top: var(--space-5);
+  }
+
+  .reveal summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-button);
+    background-color: var(--hero);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .reveal summary:hover {
+    background-color: var(--glass-solid);
+  }
+
+  .answer-title {
+    margin-top: var(--space-5);
+    font-size: var(--text-desc);
+    line-height: var(--leading-desc);
+    letter-spacing: normal;
+  }
+
+  .lab-explanation {
+    margin-top: var(--space-2);
+    font-size: var(--text-desc);
+    line-height: var(--leading-desc);
+  }
+
+  .lesson-button {
+    margin-top: var(--space-8);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: var(--space-3) var(--space-6);
+    border-radius: var(--radius-button);
+    background-color: var(--action);
+    color: var(--on-action);
+    font-size: var(--text-button);
+    line-height: var(--leading-button);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color var(--duration-hover) var(--ease-out);
+  }
+
+  .lesson-button:hover {
+    background-color: var(--action-hover);
+  }
+
+  .lesson-button:active {
+    background-color: var(--action-pressed);
+  }
+</style>

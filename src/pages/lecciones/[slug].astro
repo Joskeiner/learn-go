@@ -1,0 +1,191 @@
+---
+/**
+ * P13 · Lección del concepto (§7.1 y wireframe §7.5): regreso al tema,
+ * pregunta principal, fragmento Go, predicción con explicación desplegable
+ * y acceso a la práctica del concepto.
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { createStaticComposition } from "../../learning/composition/static";
+
+export function getStaticPaths() {
+  const composition = createStaticComposition();
+  return composition.queries
+    .listTopics()
+    .flatMap((topic) =>
+      composition.topicView(topic.id)!.concepts.map((entry) => entry.concept.lessonId),
+    )
+    .map((lessonId) => ({
+      params: { slug: lessonId },
+      props: { view: composition.lessonView(lessonId) },
+    }));
+}
+
+const { view } = Astro.props;
+const { lesson, topic, backHref, labHref } = view;
+const levelLabel =
+  lesson.level === "repaso"
+    ? "Repaso"
+    : lesson.level === "intermedio"
+      ? "Intermedio"
+      : "Avanzado";
+---
+
+<BaseLayout title={lesson.title} description={lesson.body.question}>
+  <article class="lesson-page">
+    <a class="back-link" href={backHref}>
+      <span aria-hidden="true">←</span> {topic?.title ?? "Temario"}
+    </a>
+    <h1>{lesson.title}</h1>
+    <p class="lesson-meta">
+      {levelLabel}
+      {lesson.minGoVersion && <span> · Go {lesson.minGoVersion} o superior</span>}
+    </p>
+
+    <p class="lesson-question">{lesson.body.question}</p>
+    <p class="lesson-explanation">{lesson.body.explanation}</p>
+
+    <pre class="code-block" tabindex="0"><code>{lesson.body.code}</code></pre>
+
+    <h2 class="predict-title">Predice la salida</h2>
+    <details class="reveal">
+      <summary>Ver explicación</summary>
+      <pre class="code-block output" tabindex="0"><code>{lesson.body.output}</code></pre>
+      <p class="output-explanation">{lesson.body.outputExplanation}</p>
+    </details>
+
+    {
+      labHref && (
+        <a class="practice-button" href={labHref}>
+          Practicar <span aria-hidden="true">→</span>
+        </a>
+      )
+    }
+  </article>
+</BaseLayout>
+
+<style>
+  .lesson-page {
+    max-width: 70ch;
+    margin-inline: auto;
+    padding: calc(var(--header-scroll-offset) + var(--space-8)) var(--space-5)
+      var(--space-16);
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    color: var(--action);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .back-link:hover {
+    text-decoration: underline;
+  }
+
+  h1 {
+    margin-top: var(--space-4);
+    font-size: var(--text-h2);
+    line-height: var(--leading-h2);
+    letter-spacing: var(--tracking-h2);
+  }
+
+  .lesson-meta {
+    margin-top: var(--space-2);
+    font-size: var(--text-desc);
+    line-height: var(--leading-desc);
+    font-weight: 600;
+    color: var(--action);
+  }
+
+  .lesson-question {
+    margin-top: var(--space-6);
+    font-size: var(--text-topic);
+    line-height: var(--leading-topic);
+    font-weight: 650;
+    color: var(--ink);
+  }
+
+  .lesson-explanation {
+    margin-top: var(--space-3);
+    font-size: var(--text-desc);
+    line-height: var(--leading-desc);
+  }
+
+  .code-block {
+    margin: var(--space-5) 0 0;
+    padding: var(--space-4);
+    border-radius: var(--radius-button);
+    background-color: #031b19;
+    color: #e6eeeb;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    overflow-x: auto;
+  }
+
+  .code-block.output {
+    background-color: var(--hero);
+    color: var(--body);
+    border: 1px solid var(--rule);
+  }
+
+  .predict-title {
+    margin-top: var(--space-8);
+    font-size: var(--text-topic);
+    line-height: var(--leading-topic);
+    letter-spacing: normal;
+  }
+
+  .reveal {
+    margin-top: var(--space-3);
+  }
+
+  .reveal summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-button);
+    background-color: var(--hero);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .reveal summary:hover {
+    background-color: var(--glass-solid);
+  }
+
+  .output-explanation {
+    margin-top: var(--space-3);
+    font-size: var(--text-desc);
+    line-height: var(--leading-desc);
+  }
+
+  .practice-button {
+    margin-top: var(--space-8);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: var(--space-3) var(--space-6);
+    border-radius: var(--radius-button);
+    background-color: var(--action);
+    color: var(--on-action);
+    font-size: var(--text-button);
+    line-height: var(--leading-button);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color var(--duration-hover) var(--ease-out);
+  }
+
+  .practice-button:hover {
+    background-color: var(--action-hover);
+  }
+
+  .practice-button:active {
+    background-color: var(--action-pressed);
+  }
+</style>
