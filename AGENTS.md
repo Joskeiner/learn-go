@@ -29,7 +29,7 @@ bun run dev            # Servidor de desarrollo (bunx --bun astro dev)
 bun run build          # Compilación estática (bunx --bun astro build)
 bun run preview        # Previsualización de build (bunx --bun astro preview)
 bun run typecheck      # Verificación estricta de TypeScript (tsc --noEmit)
-bun test               # Suite de pruebas unitarias
+bun test --coverage      # Suite de pruebas unitarias y reporte de cobertura
 bun run test:mutate    # Análisis de mutation testing con Stryker (ejecuta bun test)
 ```
 
@@ -55,8 +55,10 @@ Toda lógica escrita en TypeScript (`src/**/*.ts`) debe desarrollarse bajo **TDD
 1. **Red**: Escribir primero la prueba unitaria en `tests/` verificando el comportamiento esperado (casos normales, bordes, teclado/accesibilidad). Confirmar que falla.
 2. **Green**: Implementar el código mínimo necesario en TypeScript para hacer pasar la prueba.
 3. **Refactor**: Limpiar duplicación, mejorar nombres y tipado manteniendo todas las pruebas en verde.
-4. **Mutation Testing**: Ejecutar `bun run test:mutate` después de implementar o modificar módulos `.ts`:
-   - Umbral mínimo exigido: **≥ 80 %** (objetivo **≥ 90 %**).
+4. **Cobertura mínima (Coverage)**: Ejecutar `bun test --coverage`:
+   - Todo desarrollo debe cumplir un mínimo obligatorio de **98 %** de cobertura en líneas y funciones sobre los módulos TypeScript (`src/**/*.ts`).
+5. **Mutation Testing**: Ejecutar `bun run test:mutate` después de implementar o modificar módulos `.ts`:
+   - Umbral mínimo obligatorio: **≥ 98 %** (objetivo **100 %**).
    - Revisar cada mutante sobreviviente o sin cobertura; agregar aserciones o casos de prueba que maten mutantes reales (evitar código muerto o ramas redundantes).
    - Mantener los archivos de configuración y reporte fuera de los artefactos finales (`.stryker-tmp/` y `reports/` en `.gitignore`).
 
