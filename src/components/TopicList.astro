@@ -1,0 +1,155 @@
+---
+/**
+ * P08 · Filas del temario. Cada fila es un único enlace (una parada de
+ * teclado) con título, descripción y flecha decorativa. Recibe los datos
+ * por propiedades; los textos largos crecen en altura.
+ */
+export interface TopicRowProps {
+  id: string;
+  title: string;
+  summary: string;
+  href: string;
+}
+
+interface Props {
+  rows: TopicRowProps[];
+}
+
+const { rows } = Astro.props;
+---
+
+<ul class="topic-list">
+  {
+    rows.map((row) => (
+      <li class="topic-item">
+        <a class="topic-row" href={row.href}>
+          <span class="topic-text">
+            <span class="topic-title">{row.title}</span>
+            <span class="topic-summary">{row.summary}</span>
+          </span>
+          <svg
+            class="topic-arrow"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M4 12h16" />
+            <path d="M13 5l7 7-7 7" />
+          </svg>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .topic-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .topic-item + .topic-item {
+    border-top: 1px solid var(--rule, #cdd3d9);
+  }
+
+  .topic-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem 0.25rem;
+    min-height: 44px;
+    color: var(--ink, #000);
+    text-decoration: none;
+    transition: background-color 140ms ease-out;
+  }
+
+  .topic-row:hover {
+    background-color: rgb(255 255 255 / 45%);
+  }
+
+  .topic-text {
+    display: grid;
+    grid-template-columns: minmax(11rem, 16rem) 1fr;
+    align-items: baseline;
+    gap: 0.5rem 1.5rem;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .topic-title {
+    font-size: 1.625rem;
+    line-height: 2rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    overflow-wrap: break-word;
+  }
+
+  .topic-summary {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    font-weight: 400;
+    color: var(--body, #151517);
+    overflow-wrap: break-word;
+  }
+
+  .topic-arrow {
+    flex: none;
+    color: var(--ink, #000);
+    transition: transform 140ms ease-out;
+  }
+
+  .topic-row:hover .topic-arrow,
+  .topic-row:focus-visible .topic-arrow {
+    transform: translateX(3px);
+  }
+
+  .topic-row:focus-visible {
+    outline: 3px solid var(--focus, #00665d);
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+
+  /* Descripciones debajo de los nombres en anchos intermedios y móvil. */
+  @media (max-width: 1199px) {
+    .topic-text {
+      grid-template-columns: 1fr;
+      gap: 0.25rem;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .topic-row {
+      padding: 1rem 0.25rem;
+    }
+
+    .topic-title {
+      font-size: 1.0625rem;
+      line-height: 1.375rem;
+    }
+
+    .topic-summary {
+      font-size: 0.9375rem;
+      line-height: 1.25rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .topic-row,
+    .topic-arrow {
+      transition: none;
+    }
+
+    .topic-row:hover .topic-arrow,
+    .topic-row:focus-visible .topic-arrow {
+      transform: none;
+    }
+  }
+</style>
