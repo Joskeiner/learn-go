@@ -1,0 +1,168 @@
+import { describe, expect, it } from "bun:test";
+import { Window } from "happy-dom";
+import {
+  createBrowserProgress,
+  PROGRESS_KEY,
+  type WebStorage,
+} from "../../src/learning/adapters/progress/browser-progress";
+import { createMemoryProgress } from "../../src/learning/adapters/progress/memory-progress";
+import type { Result } from "../../src/learning/domain/model";
+import { makeAttempt, quizBank } from "../helpers/fixtures";
+import { evaluate } from "../../src/learning/domain/evaluate";
+import { concepts, topics } from "../helpers/fixtures";
+
+const validResult: Result = evaluate(makeAttempt(), {
+  questions: quizBank.questions,
+  concepts,
+  topics,
+});
+
+function fakeStorage(initial: string | null = null): WebStorage & {
+  data: Map<string, string>;
+  blockReads: boolean;
+  blockWrites: boolean;
+} {
+  const state = {
+    data: new Map<string, string>(initial === null ? [] : [[PROGRESS_KEY, initial]]),
+    blockReads: false,
+    blockWrites: false,
+    getItem(key: string): string | null {
+      if (state.blockReads) throw new Error("lectura bloqueada");
+      return state.data.get(key) ?? null;
+    },
+    setItem(key: string, value: string): void {
+      if (state.blockWrites) throw new Error("cuota agotada");
+      state.data.set(key, value);
+    },
+  };
+  return state;
+}
+
+describe("P17 · Adaptador de progreso del navegador", () => {
+  it("guarda y lee un resultado válido en la clave acordada", () => {
+    const storage = fakeStorage();
+    const progress = createBrowserProgress(() => storage);
+    expect(progress.save(validResult)).toBe("saved");
+    expect(storage.data.has("go-por-dentro:resultado")).toBe(true);
+    expect(progress.load()).toEqual(validResult);
+  });
+
+  it("sin dato previo devuelve null", () => {
+    const progress = createBrowserProgress(() => fakeStorage());
+    expect(progress.load()).toBeNull();
+  });
+
+  it("JSON corrupto devuelve null sin lanzar", () => {
+    const progress = createBrowserProgress(() => fakeStorage("{no json"));
+    expect(progress.load()).toBeNull();
+  });
+
+  it("esquema de otra versión devuelve null", () => {
+    const raw = JSON.stringify({ schemaVersion: 99, result: validResult });
+    const progress = createBrowserProgress(() => fakeStorage(raw));
+    expect(progress.load()).toBeNull();
+  });
+
+  it("estructura dañada devuelve null", () => {
+    const damaged: unknown[] = [
+      { schemaVersion: 1 }, // sin result
+      { schemaVersion: 1, result: null },
+      { schemaVersion: 1, result: { ...validResult, quizVersion: 7 } },
+      { schemaVersion: 1, result: { ...validResult, questionIds: "q-r04" } },
+      { schemaVersion: 1, result: { ...validResult, questionIds: [1, 2] } },
+      {
+        schemaVersion: 1,
+        result: { ...validResult, byTopic: [{ topicId: "memoria" }] },
+      },
+      {
+        schemaVersion: 1,
+        result: {
+          ...validResult,
+          byConcept: [
+            { conceptId: "x", topicId: "memoria", correct: -1, total: 1 },
+          ],
+        },
+      },
+      {
+        schemaVersion: 1,
+        result: {
+          ...validResult,
+          review: [{ ...validResult.review[0], status: "raro" }],
+        },
+      },
+      {
+        schemaVersion: 1,
+        result: {
+          ...validResult,
+          recommendation: { kind: "otra", conceptId: "x" },
+        },
+      },
+      {
+        schemaVersion: 1,
+        result: { ...validResult, recommendation: { kind: "refuerzo" } },
+      },
+    ];
+    for (const envelope of damaged) {
+      const progress = createBrowserProgress(() =>
+        fakeStorage(JSON.stringify(envelope)),
+      );
+      expect(progress.load()).toBeNull();
+    }
+  });
+
+  it("lectura bloqueada devuelve null", () => {
+    const storage = fakeStorage(JSON.stringify({ schemaVersion: 1, result: validResult }));
+    storage.blockReads = true;
+    const progress = createBrowserProgress(() => storage);
+    expect(progress.load()).toBeNull();
+  });
+
+  it("escritura bloqueada informa guardado solo en memoria", () => {
+    const storage = fakeStorage();
+    storage.blockWrites = true;
+    const progress = createBrowserProgress(() => storage);
+    expect(progress.save(validResult)).toBe("memory-only");
+  });
+
+  it("el acceso al almacenamiento ocurre dentro de la operación protegida", () => {
+    const progress = createBrowserProgress(() => {
+      throw new Error("almacenamiento no disponible");
+    });
+    expect(progress.load()).toBeNull();
+    expect(progress.save(validResult)).toBe("memory-only");
+  });
+
+  it("guardar sustituye el resultado anterior", () => {
+    const storage = fakeStorage();
+    const progress = createBrowserProgress(() => storage);
+    progress.save(validResult);
+    const next: Result = { ...validResult, quizVersion: "otra-version" };
+    expect(progress.save(next)).toBe("saved");
+    expect(progress.load()).toEqual(next);
+  });
+
+  it("funciona con el localStorage real de happy-dom", () => {
+    const window = new Window();
+    const progress = createBrowserProgress(() => window.localStorage);
+    expect(progress.save(validResult)).toBe("saved");
+    expect(progress.load()).toEqual(validResult);
+    window.happyDOM.close();
+  });
+});
+
+describe("P17 · Adaptador de progreso en memoria", () => {
+  it("carga el valor inicial y sustituye al guardar", () => {
+    const progress = createMemoryProgress();
+    expect(progress.load()).toBeNull();
+    expect(progress.save(validResult)).toBe("saved");
+    expect(progress.load()).toEqual(validResult);
+    const next: Result = { ...validResult, quizVersion: "v2" };
+    progress.save(next);
+    expect(progress.load()).toEqual(next);
+  });
+
+  it("acepta un resultado previo como semilla", () => {
+    const progress = createMemoryProgress(validResult);
+    expect(progress.load()).toEqual(validResult);
+  });
+});
