@@ -1,0 +1,105 @@
+/* Design tokens for Go por dentro · Diseño aprobado D */
+
+:root {
+  /* Palette */
+  --page: #EEF0F2;
+  --hero: #E9ECEF;
+  --ink: #000000;
+  --body: #151517;
+  --action: #014039;
+  --on-action: #FFFFFF;
+  --sage: #CBDDCD;
+  --result: #E6EEE7;
+  --rule: #CDD3D9;
+
+  /* Interaction, validation and glass states */
+  --action-hover: #00574D;
+  --action-pressed: #002F2A;
+  --focus: #00665D;
+  --disabled-bg: #DDE3E2;
+  --disabled-ink: #495955;
+  --error: #8A2924;
+  --error-bg: #FFF0ED;
+  --success: #014039;
+  --success-bg: #E6EEE7;
+
+  --glass-rest: rgb(245 249 250 / 84%);
+  --glass-scroll: rgb(235 245 245 / 64%);
+  --glass-edge: rgb(255 255 255 / 80%);
+  --glass-solid: #EDF3F3;
+  --glass-shadow: 0 8px 24px rgb(3 27 25 / 18%);
+
+  /* Typography */
+  --font-sans: "Google Sans Flex", system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
+
+  --text-brand: clamp(1.125rem, 0.859rem + 1.092vw, 2rem);
+  --leading-brand: clamp(1.375rem, 1.07rem + 1.248vw, 2.375rem);
+
+  --text-nav: clamp(1rem, 0.867rem + 0.546vw, 1.4375rem);
+  --leading-nav: clamp(1.375rem, 1.223rem + 0.624vw, 1.875rem);
+
+  --text-h1: clamp(2.25rem, 1.185rem + 4.368vw, 5.75rem);
+  --leading-h1: 1;
+  --tracking-h1: -0.035em;
+
+  --text-intro: clamp(1rem, 0.859rem + 1.092vw, 1.875rem);
+  --leading-intro: clamp(1.3125rem, 1.027rem + 1.17vw, 2.25rem);
+
+  --text-h2: clamp(1.5rem, 1.196rem + 1.248vw, 2.5rem);
+  --leading-h2: clamp(1.75rem, 1.408rem + 1.404vw, 2.875rem);
+  --tracking-h2: -0.02em;
+
+  --text-topic: clamp(1.0625rem, 0.891rem + 0.702vw, 1.625rem);
+  --leading-topic: clamp(1.375rem, 1.185rem + 0.78vw, 2rem);
+
+  --text-desc: clamp(0.9375rem, 0.842rem + 0.39vw, 1.25rem);
+  --leading-desc: clamp(1.25rem, 1.098rem + 0.624vw, 1.75rem);
+
+  --text-diagnostic: clamp(1rem, 0.886rem + 0.468vw, 1.375rem);
+  --leading-diagnostic: clamp(1.3125rem, 1.141rem + 0.702vw, 1.875rem);
+
+  --text-button: clamp(1rem, 0.81rem + 0.78vw, 1.625rem);
+  --leading-button: clamp(1.375rem, 1.185rem + 0.78vw, 2rem);
+
+  /* Spacing scale (4, 8, 12, 16, 20, 24, 32, 40, 48, 56, 64 px) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-14: 3.5rem;
+  --space-16: 4rem;
+
+  /* Radii */
+  --radius-button: 0.75rem;
+  --radius-result: 0.75rem;
+  --radius-panel: 1rem;
+  --radius-header-desktop: 1.25rem;
+  --radius-header-mobile: 0.75rem;
+
+  /* Layout & Header geometry */
+  --container-max: 105rem;
+  --header-top-mobile: 0.625rem;
+  --header-top-desktop: 1rem;
+  --header-height-mobile: 3rem;
+  --header-height-desktop: 3.875rem;
+  --header-scroll-offset: calc(var(--header-top-mobile) + var(--header-height-mobile) + var(--space-4));
+
+  /* Motion & Focus */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-hover: 140ms;
+  --duration-glass: 200ms;
+  --focus-width: 3px;
+  --focus-offset: 2px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --header-scroll-offset: calc(var(--header-top-desktop) + var(--header-height-desktop) + var(--space-4));
+  }
+}
