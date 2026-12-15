@@ -64,10 +64,16 @@ const { currentPath = "/" } = Astro.props;
 
 <script>
   import { mountHeaderMenu } from "../ui/header-menu";
+  // B:P06 inicio — vidrio por desplazamiento
+  import { mountHeaderScroll } from "../ui/header-scroll";
+  // B:P06 fin
 
   const headers = document.querySelectorAll<HTMLElement>("[data-site-header]");
   for (const header of headers) {
     mountHeaderMenu(header);
+    // B:P06 inicio
+    mountHeaderScroll(header);
+    // B:P06 fin
   }
 </script>
 
@@ -102,6 +108,34 @@ const { currentPath = "/" } = Astro.props;
       -webkit-backdrop-filter: blur(8px);
     }
   }
+
+  /* B:P06 inicio — transición de vidrio y estado desplazado (§6) */
+  .header-bar {
+    transition:
+      background-color var(--duration-glass) var(--ease-out),
+      box-shadow var(--duration-glass) var(--ease-out),
+      backdrop-filter var(--duration-glass) var(--ease-out),
+      -webkit-backdrop-filter var(--duration-glass) var(--ease-out);
+  }
+
+  .site-header[data-scrolled="true"] .header-bar {
+    box-shadow: var(--glass-shadow);
+  }
+
+  @supports (backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px)) {
+    .site-header[data-scrolled="true"] .header-bar {
+      background-color: var(--glass-scroll);
+      backdrop-filter: blur(22px) saturate(125%);
+      -webkit-backdrop-filter: blur(22px) saturate(125%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .header-bar {
+      transition: none;
+    }
+  }
+  /* B:P06 fin */
 
   .brand-link {
     display: inline-flex;
