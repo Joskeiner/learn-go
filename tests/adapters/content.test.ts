@@ -29,9 +29,17 @@ describe("P12 · Adaptador de contenido local", () => {
     expect(data.labs).toHaveLength(5);
   });
 
-  it("ordena los conceptos según el temario aunque lleguen desordenados", () => {
+  it("ordena los conceptos según el temario aunque llegen intercalados", () => {
     const data = clone();
-    data.concepts.reverse();
+    // Intercala temas pero conserva el orden interno de cada tema.
+    const byId = new Map(data.concepts.map((c) => [c.id, c]));
+    data.concepts = [
+      byId.get("slices-capacidad")!,
+      byId.get("canales-cierre")!,
+      byId.get("planificacion-bloqueo")!,
+      byId.get("espera-de-tareas")!,
+      byId.get("exclusion-mutua")!,
+    ];
     const catalog = createLocalCatalog(data);
     const concepts = catalog.readCatalog().concepts;
     const topicIndex = new Map(
@@ -151,7 +159,7 @@ describe("P12 · Adaptador del banco del examen", () => {
     expect(() => createLocalQuiz(repeated, catalog)).toThrow(repeated.selection[0]!);
 
     const sameConcept = cloneQuiz();
-    sameConcept.selection[1] = "q-r04-v2"; // mismo concepto que q-r04
+    sameConcept.selection[3] = "q-r04-v2"; // mismo concepto que q-r04, repetido después
     expect(() => createLocalQuiz(sameConcept, catalog)).toThrow("q-r04-v2");
   });
 
