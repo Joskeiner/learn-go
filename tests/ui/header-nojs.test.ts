@@ -6,21 +6,20 @@ const ROOT = join(import.meta.dir, "../..");
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 
 describe("PR #2 · P2 · Encabezado móvil sin JavaScript", () => {
-  it("la barra sin mejorar fluye con la página en móvil", () => {
+  it("la barra y la reserva siguen en flujo durante la inicialización móvil", () => {
     const header = read("src/components/SiteHeader.astro");
     const block = header.split("B:PR2 inicio")[1]!.split("B:PR2 fin")[0]!;
     expect(block).toContain("@media (max-width: 767px)");
-    expect(block).toContain('.site-header:not([data-menu-enhanced="true"])');
-    expect(block).toContain("position: static");
+    expect(block).toContain(".site-header {");
+    expect(block).toContain("position: sticky");
+    expect(header).toContain("header-nav-placeholder");
     expect(block).toContain("env(safe-area-inset-top)");
+    expect(header).toContain("overflow-y: auto");
   });
 
   it("la reserva de espacio se coordina con el estado del menú", () => {
     const global = read("src/styles/global.css");
     expect(global).toContain("--header-reserve: var(--header-scroll-offset)");
-    expect(global).toContain(
-      'html:has(.site-header:not([data-menu-enhanced="true"]))'
-    );
     expect(global).toContain("--header-reserve: 0px");
     // El desplazamiento de anclas sigue reservando la barra fija.
     expect(global).toContain("scroll-padding-top: var(--header-scroll-offset)");

@@ -60,6 +60,11 @@ const { currentPath = "/" } = Astro.props;
       }
     </nav>
   </div>
+  <div class="header-nav header-nav-placeholder" aria-hidden="true">
+    {NAV_DESTINATIONS.map((destination) => (
+      <span class="nav-link">{destination.label}</span>
+    ))}
+  </div>
 </header>
 
 <script>
@@ -137,11 +142,14 @@ const { currentPath = "/" } = Astro.props;
   }
   /* B:P06 fin */
 
-  /* B:PR2 inicio — sin JS la barra móvil fluye con la página: los tres
-     enlaces apilados no se superponen al contenido (revisión PR #2). */
+  /* B:PR2 inicio — la barra y su reserva permanecen en el flujo móvil. */
   @media (max-width: 767px) {
-    .site-header:not([data-menu-enhanced="true"]) {
-      position: static;
+    .site-header {
+      position: sticky;
+      top: calc(var(--header-top-mobile) + env(safe-area-inset-top));
+      left: auto;
+      right: auto;
+      width: calc(100% - 1.875rem);
       margin: calc(var(--header-top-mobile) + env(safe-area-inset-top))
         0.9375rem 0;
     }
@@ -207,6 +215,15 @@ const { currentPath = "/" } = Astro.props;
     padding-bottom: var(--space-2);
   }
 
+  .header-nav-placeholder {
+    display: none;
+    visibility: hidden;
+  }
+
+  .site-header[data-menu-enhanced="true"] .header-nav-placeholder {
+    display: flex;
+  }
+
   .site-header[data-menu-enhanced="true"] .header-nav {
     position: absolute;
     top: calc(100% + var(--space-2));
@@ -217,6 +234,8 @@ const { currentPath = "/" } = Astro.props;
     align-items: stretch;
     gap: var(--space-1);
     padding: var(--space-2);
+    max-height: max(44px, calc(100dvh - var(--header-top-mobile) - var(--header-height-mobile) - env(safe-area-inset-top) - 3rem));
+    overflow-y: auto;
     border-radius: var(--radius-header-mobile);
     background-color: var(--glass-solid);
     border: 1px solid var(--glass-edge);
@@ -288,6 +307,10 @@ const { currentPath = "/" } = Astro.props;
 
     .site-header[data-menu-enhanced="true"] .header-nav[hidden] {
       display: flex;
+    }
+
+    .header-nav-placeholder {
+      display: none !important;
     }
 
     .nav-link {
