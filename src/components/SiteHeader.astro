@@ -218,19 +218,23 @@ const { currentPath = "/" } = Astro.props;
   .header-nav-placeholder {
     display: none;
     visibility: hidden;
+    width: calc(100% - 1.875rem);
+    margin-inline: calc(0.9375rem - 1px);
+    margin-top: var(--space-2);
   }
 
   .site-header[data-menu-enhanced="true"] .header-nav-placeholder {
     display: flex;
   }
 
-  .site-header[data-menu-enhanced="true"] .header-nav {
+  .site-header[data-menu-enhanced="true"] nav.header-nav {
     position: absolute;
     top: calc(100% + var(--space-2));
     left: 0;
     right: 0;
     width: auto;
     flex-direction: column;
+    flex-wrap: nowrap;
     align-items: stretch;
     gap: var(--space-1);
     padding: var(--space-2);
@@ -290,8 +294,8 @@ const { currentPath = "/" } = Astro.props;
       display: none !important;
     }
 
-    .header-nav,
-    .site-header[data-menu-enhanced="true"] .header-nav {
+    nav.header-nav,
+    .site-header[data-menu-enhanced="true"] nav.header-nav {
       position: static;
       display: flex;
       flex-direction: row;
@@ -319,8 +323,8 @@ const { currentPath = "/" } = Astro.props;
   }
 
   @media (min-width: 1200px) {
-    .header-nav,
-    .site-header[data-menu-enhanced="true"] .header-nav {
+    nav.header-nav,
+    .site-header[data-menu-enhanced="true"] nav.header-nav {
       gap: var(--space-8);
     }
   }

@@ -9,6 +9,7 @@
  */
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { parse } from "angular-html-parser";
 
 function walk(dir: string): string[] {
   const out: string[] = [];
@@ -30,11 +31,22 @@ function resolveHref(href: string): { file: string; anchor: string | null } | nu
 
 function collectAnchorIds(html: string): Set<string> {
   const ids = new Set<string>();
-  for (const [, tag] of html.matchAll(/<([^>]*)>/g)) {
-    for (const match of tag!.matchAll(/(?:^|\s)id\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/gi)) {
-      ids.add(match[1] ?? match[2] ?? match[3] ?? "");
+  type HtmlNode = {
+    kind?: string;
+    attrs?: readonly { name: string; value?: string }[];
+    children?: readonly HtmlNode[];
+  };
+  const visit = (nodes: readonly HtmlNode[]): void => {
+    for (const node of nodes) {
+      if (node.kind === "element") {
+        for (const attr of node.attrs ?? []) {
+          if (attr.name.toLowerCase() === "id" && attr.value) ids.add(attr.value);
+        }
+      }
+      visit(node.children ?? []);
     }
-  }
+  };
+  visit(parse(html).rootNodes as HtmlNode[]);
   return ids;
 }
 

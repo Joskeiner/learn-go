@@ -31,6 +31,7 @@ describe("PR #2 · P3 · Verificador de build", () => {
     ["<main id='contenido'></main>", true],
     ['<main data-id="contenido"></main>', false],
     ["<main></main>", false],
+    ['<!-- <main id="contenido"></main> --><main></main>', false],
   ])("valida el atributo id real en %s", (target, valid) => {
     const dist = fixture();
     writeFileSync(

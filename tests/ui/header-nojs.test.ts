@@ -15,6 +15,9 @@ describe("PR #2 · P2 · Encabezado móvil sin JavaScript", () => {
     expect(header).toContain("header-nav-placeholder");
     expect(block).toContain("env(safe-area-inset-top)");
     expect(header).toContain("overflow-y: auto");
+    expect(header).toContain('.site-header[data-menu-enhanced="true"] nav.header-nav');
+    expect(header).toContain("flex-wrap: nowrap");
+    expect(header).toContain("margin-top: var(--space-2)");
   });
 
   it("la reserva de espacio se coordina con el estado del menú", () => {
