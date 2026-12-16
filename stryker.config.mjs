@@ -11,9 +11,9 @@ export default {
   coverageAnalysis: "off",
   reporters: ["clear-text", "progress"],
   thresholds: {
-    high: 90,
-    low: 80,
-    break: 80,
+    high: 99,
+    low: 98,
+    break: 98,
   },
   tempDirName: ".stryker-tmp",
 };
