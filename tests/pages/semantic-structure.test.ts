@@ -46,6 +46,7 @@ describe("P04 & P05 · Estructura semántica y accesibilidad en Astro", () => {
     expect(header).toContain('aria-controls="menu-principal"');
     expect(header).toContain('aria-expanded="false"');
     expect(header).toContain("aria-label={NAV_ACCESSIBLE_LABEL}");
+    expect(header.match(/isNavDestinationCurrent\(currentPath, destination\.href\)/g)).toHaveLength(2);
     expect(header).toContain("mountHeaderMenu");
     expect(header).toContain("@media (min-width: 768px)");
     expect(header.indexOf("</div>\n  <div class=\"header-nav header-nav-placeholder\""))

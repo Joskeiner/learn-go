@@ -62,7 +62,16 @@ const { currentPath = "/" } = Astro.props;
   </div>
   <div class="header-nav header-nav-placeholder" aria-hidden="true">
     {NAV_DESTINATIONS.map((destination) => (
-      <span class="nav-link">{destination.label}</span>
+      <span
+        class="nav-link"
+        aria-current={
+          isNavDestinationCurrent(currentPath, destination.href)
+            ? "page"
+            : undefined
+        }
+      >
+        {destination.label}
+      </span>
     ))}
   </div>
 </header>
