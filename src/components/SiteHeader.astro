@@ -80,6 +80,15 @@ const { currentPath = "/" } = Astro.props;
     z-index: 100;
   }
 
+  /* Reserve the full height of the navigation until the menu is enhanced. */
+  .site-header:not([data-menu-enhanced="true"]) {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    margin: calc(var(--header-top-mobile) + env(safe-area-inset-top)) 0.9375rem 0;
+  }
+
   .header-bar {
     position: relative;
     display: flex;
@@ -213,6 +222,11 @@ const { currentPath = "/" } = Astro.props;
       right: 1.625rem;
       max-width: calc(var(--container-max) - 3.25rem);
       margin-inline: auto;
+    }
+
+    .site-header:not([data-menu-enhanced="true"]) {
+      margin: calc(var(--header-top-desktop) + env(safe-area-inset-top)) auto 0;
+      width: calc(100% - 3.25rem);
     }
 
     .header-bar {

@@ -54,6 +54,13 @@ Alcance asignado de [`../PLAN_UI.md`](../PLAN_UI.md): **P01, P02, P04, P05**.
 - `bun run test:mutate` (Stryker + `bun test`): **98.40 % mutation score** (184/187 mutantes eliminados, 0 timeouts, 3 sobrevivientes defensivos; `site.ts` 100 %, `navigation.ts` 100 %, `header-menu.ts` 97.37 %).
 - `impeccable detect --json`: **0 hallazgos**.
 
+### Correcciones de la revisión del PR
+
+- El encabezado permanece en el flujo de la página hasta que se inicializa el menú, reservando su altura completa incluso cuando JavaScript no se ejecuta.
+- Retirado `typecheck:core`: dependía de `tsconfig.core.json`, correspondiente a una etapa posterior y ausente en esta rama.
+- Verificación posterior: `bun test --coverage` pasó (25 pruebas; 100 % de líneas y funciones), `bun run typecheck` y `bun run build` finalizaron sin errores. No se modificaron módulos TypeScript; el resultado de mutation testing indicado arriba corresponde a la ejecución anterior.
+- Los enlaces a Laboratorios y Diagnóstico se mantienen pendientes por decisión del usuario.
+
 ## Siguiente paso disponible en `PLAN_UI.md`
 
 - **P03** (obtener las dos imágenes limpias de canales) o **P06** (añadir vidrio y transición por desplazamiento al encabezado, dependiente de P05).
