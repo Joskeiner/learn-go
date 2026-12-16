@@ -57,3 +57,11 @@ Alcance asignado de [`../PLAN_UI.md`](../PLAN_UI.md): **P01, P02, P04, P05**.
 ## Siguiente paso disponible en `PLAN_UI.md`
 
 - **P03** (obtener las dos imágenes limpias de canales) o **P06** (añadir vidrio y transición por desplazamiento al encabezado, dependiente de P05).
+
+## Avance de `feature/ui-higth` · P03, P07, P10 y P24
+
+- **P03, en revisión:** se conserva `src/assets/canales-mobile.png` existente; se añadió `canales-desktop-reparado.png`, reconstruido con generación de imágenes a partir del arte existente. El original `canales-desktop.png` y `tmp-p03/` preexistentes no se modificaron. Falta aprobación visual frente a ambos PNG de referencia.
+- **P07, en curso:** portada con acción `/#temario`, `<picture>` decorativo, variantes AVIF/WebP, encuadre móvil y diagonal desde 960 px; espacio reservado con proporción en móvil y región posicionada en escritorio. Faltan comprobación visual y variantes de resolución con `srcset`/`sizes`.
+- **P10, pendiente:** compilación correcta, pero no se pudo abrir el navegador (servicio de acceso no disponible); faltan capturas comparables en escritorio, móvil y anchos intermedios, y comprobar el ancla y destinos en navegador. La imagen de escritorio es una reconstrucción y puede diferir del diseño.
+- **P24, bloqueado:** `catalog-data.ts` y `quiz-data.ts` declaran contenido de muestra; faltan P21 y P23 y la entrega editorial real D03/D02 para ejecutar los seis casos y verificar enlaces y repetición.
+- Verificación: `bun run build` y `bun run typecheck` correctos; `bun test --coverage`: 200 pruebas correctas, líneas 99,94 %, funciones 97,41 % (inferior al mínimo de 98 %). `bun run test:mutate` no ejecutado: no se modificaron módulos TypeScript.

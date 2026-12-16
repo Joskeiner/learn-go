@@ -1,5 +1,15 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { getImage } from "astro:assets";
+import desktopArt from "../assets/canales-desktop-reparado.png";
+import mobileArt from "../assets/canales-mobile.png";
+
+const [desktopAvif, desktopWebp, mobileAvif, mobileWebp] = await Promise.all([
+  getImage({ src: desktopArt, format: "avif" }),
+  getImage({ src: desktopArt, format: "webp" }),
+  getImage({ src: mobileArt, format: "avif" }),
+  getImage({ src: mobileArt, format: "webp" }),
+]);
 // B:P12 inicio — la portada usa el catálogo estático
 import TopicList from "../components/TopicList.astro";
 import DiagnosticPanel from "../components/DiagnosticPanel.astro";
@@ -26,7 +36,16 @@ const homeIndexJson = JSON.stringify(composition.homeIndex()).replace(
       <p class="intro-copy">
         Explora la concurrencia, la memoria y el runtime con ejemplos de Go.
       </p>
+      <a class="intro-action" href="/#temario">Explorar temario <span aria-hidden="true">→</span></a>
     </div>
+    <picture class="intro-art" aria-hidden="true">
+      <source media="(min-width: 960px)" type="image/avif" srcset={desktopAvif.src} />
+      <source media="(min-width: 960px)" type="image/webp" srcset={desktopWebp.src} />
+      <source media="(min-width: 960px)" srcset={desktopArt.src} />
+      <source type="image/avif" srcset={mobileAvif.src} />
+      <source type="image/webp" srcset={mobileWebp.src} />
+      <img src={mobileArt.src} width={mobileArt.width} height={mobileArt.height} alt="" fetchpriority="high" />
+    </picture>
   </section>
 
   <!-- B:P12 inicio — temario y diagnóstico con datos del catálogo -->
@@ -65,8 +84,50 @@ const homeIndexJson = JSON.stringify(composition.homeIndex()).replace(
   .intro-shell {
     background-color: var(--hero);
     padding-block-start: calc(var(--header-scroll-offset) + var(--space-8));
-    padding-block-end: var(--space-12);
-    padding-inline: var(--space-5);
+    padding-block-end: 0;
+    padding-inline: 0;
+  }
+
+  .intro-shell > .shell-inner {
+    padding: 0 var(--space-5) var(--space-12);
+  }
+
+  .intro-action {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+    min-height: 44px;
+    margin-top: var(--space-8);
+    padding: var(--space-3) var(--space-6);
+    border-radius: var(--radius-button);
+    background: var(--action);
+    color: var(--on-action);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .intro-action:hover { background: var(--action-hover); }
+  .intro-action:active { background: var(--action-pressed); }
+  .intro-art {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 887 / 361;
+    background: #003b39;
+  }
+  .intro-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  @media (min-width: 960px) {
+    .intro-shell { position: relative; min-height: clamp(530px, 35.4vw, 650px); }
+    .intro-shell > .shell-inner { position: relative; z-index: 1; padding-inline: 3.4%; }
+    .intro-shell h1, .intro-copy { max-width: 39%; }
+    .intro-art {
+      position: absolute;
+      right: 0;
+      top: calc(-1 * var(--header-scroll-offset));
+      bottom: 0;
+      width: 64%;
+      aspect-ratio: auto;
+      clip-path: polygon(21.5% 0, 100% 0, 100% 100%, 0 100%);
+    }
   }
 
   .section-shell {
@@ -88,7 +149,6 @@ const homeIndexJson = JSON.stringify(composition.homeIndex()).replace(
   }
 
   @media (min-width: 768px) {
-    .intro-shell,
     .section-shell {
       padding-inline: 3.4%;
     }
