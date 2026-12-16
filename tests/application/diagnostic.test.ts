@@ -5,7 +5,7 @@ import type {
   QuizBank,
   QuizReader,
 } from "../../src/learning/application/ports/output";
-import type { Attempt, Result } from "../../src/learning/domain/model";
+import type { Answer, Attempt, Result } from "../../src/learning/domain/model";
 import {
   catalogData,
   initialSelection,
@@ -43,7 +43,7 @@ function finishWith(
   const start = startSelection(diagnostic);
   const ids = start.questions.map((q) => q.id);
   const base = makeAttempt({ questionIds: ids });
-  const answers: Attempt["answers"] = { ...base.answers, ...overrides };
+  const answers: Record<string, Answer> = { ...base.answers, ...overrides };
   // makeAttempt solo conoce la selección inicial; completa las variantes.
   for (const q of start.questions) {
     if (!(q.id in answers)) {
@@ -67,7 +67,7 @@ describe("P16 · Casos de uso del diagnóstico", () => {
     const { diagnostic } = setup();
     const start = startSelection(diagnostic);
     expect(start.quizVersion).toBe(quizBank.quizVersion);
-    expect(start.questions.map((q) => q.id)).toEqual(initialSelection);
+    expect(start.questions.map((q) => q.id)).toEqual([...initialSelection]);
     expect(start.reusedSelection).toBe(false);
     for (const q of start.questions) {
       expect(q).not.toHaveProperty("correctId");
@@ -180,7 +180,7 @@ describe("P16 · Casos de uso del diagnóstico", () => {
     finishWith(diagnostic);
     const start = startSelection(diagnostic);
     expect(start.reusedSelection).toBe(true);
-    expect(start.questions.map((q) => q.id)).toEqual(initialSelection);
+    expect(start.questions.map((q) => q.id)).toEqual([...initialSelection]);
   });
 
   it("versión caducada al finalizar: ofrece reiniciar y no guarda", () => {
@@ -279,7 +279,7 @@ describe("P16 · Casos de uso del diagnóstico", () => {
     store.failSaves = true;
     const start = startSelection(diagnostic);
     const ids = start.questions.map((q) => q.id);
-    const answers: Attempt["answers"] = {};
+    const answers: Record<string, Answer> = {};
     for (const q of start.questions) {
       const bankQ = quizBank.questions.find((item) => item.id === q.id)!;
       answers[q.id] = { kind: "option", optionId: bankQ.correctId };
@@ -338,6 +338,6 @@ describe("P16 · Casos de uso del diagnóstico", () => {
     const { diagnostic } = setup(quizBank, store);
     // El resultado incompatible se descarta y el inicio usa la selección base.
     const start = startSelection(diagnostic);
-    expect(start.questions.map((q) => q.id)).toEqual(initialSelection);
+    expect(start.questions.map((q) => q.id)).toEqual([...initialSelection]);
   });
 });

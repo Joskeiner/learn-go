@@ -7,12 +7,14 @@ import { createLocalQuiz, type QuizData } from "../../src/learning/adapters/cont
 import { sampleContent } from "../../src/learning/adapters/content/data/catalog-data";
 import { sampleQuiz } from "../../src/learning/adapters/content/data/quiz-data";
 
-function clone(): ContentData {
-  return JSON.parse(JSON.stringify(sampleContent)) as ContentData;
+type DeepMutable<T> = { -readonly [K in keyof T]: DeepMutable<T[K]> };
+
+function clone(): DeepMutable<ContentData> {
+  return JSON.parse(JSON.stringify(sampleContent)) as DeepMutable<ContentData>;
 }
 
-function cloneQuiz(): QuizData {
-  return JSON.parse(JSON.stringify(sampleQuiz)) as QuizData;
+function cloneQuiz(): DeepMutable<QuizData> {
+  return JSON.parse(JSON.stringify(sampleQuiz)) as DeepMutable<QuizData>;
 }
 
 describe("P12 · Adaptador de contenido local", () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { Window } from "happy-dom";
+import { createWindow, happyEvent } from "../helpers/dom";
 import {
   mountHomePanel,
   recommendationView,
@@ -47,7 +47,7 @@ function resultRecommendingSlices() {
 }
 
 function storageWith(result: unknown): Storage {
-  const window = new Window();
+  const window = createWindow();
   if (result !== null) {
     window.localStorage.setItem(
       PROGRESS_KEY,
@@ -58,7 +58,7 @@ function storageWith(result: unknown): Storage {
 }
 
 function buildPanel(): { window: Window; root: HTMLElement } {
-  const window = new Window();
+  const window = createWindow();
   const root = window.document.createElement("section");
   root.innerHTML = `
     <h2>¿Qué necesitas reforzar?</h2>
@@ -245,7 +245,7 @@ describe("P19 · Panel de portada · bordes", () => {
   });
 
   it("panel sin enlace de acción no falla al sincronizar", () => {
-    const window = new Window();
+    const window = createWindow();
     const root = window.document.createElement("section");
     window.document.body.appendChild(root);
     const progress = createHomeProgress(index, () =>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { Window } from "happy-dom";
+import { createWindow, closeWindow } from "../helpers/dom";
 import {
   createBrowserProgress,
   PROGRESS_KEY,
@@ -142,11 +142,11 @@ describe("P17 · Adaptador de progreso del navegador", () => {
   });
 
   it("funciona con el localStorage real de happy-dom", () => {
-    const window = new Window();
+    const window = createWindow();
     const progress = createBrowserProgress(() => window.localStorage);
     expect(progress.save(validResult)).toBe("saved");
     expect(progress.load()).toEqual(validResult);
-    window.happyDOM.close();
+    closeWindow(window);
   });
 });
 
@@ -231,11 +231,11 @@ describe("P17 · Validación estructural fina", () => {
   });
 
   it("acepta revisión con duda (chosenOptionId null) y recomendación null", () => {
-    const result = {
+    const result: Result = {
       ...validResult,
       review: validResult.review.map((r) => ({
         ...r,
-        status: "duda",
+        status: "duda" as const,
         chosenOptionId: null,
       })),
       recommendation: null,

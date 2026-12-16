@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { Window } from "happy-dom";
+import { createWindow, happyEvent } from "../helpers/dom";
 import {
   SCROLL_ENTER_PX,
   SCROLL_EXIT_PX,
@@ -77,7 +77,7 @@ function fakeWindow(initialY = 0): FakeWindow {
 }
 
 function buildHeader(): { window: Window; root: HTMLElement } {
-  const window = new Window();
+  const window = createWindow();
   const root = window.document.createElement("header");
   window.document.body.appendChild(root);
   return { window, root };

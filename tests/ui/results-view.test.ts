@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { Window } from "happy-dom";
+import { createWindow, happyEvent } from "../helpers/dom";
 import {
   buildResultView,
   mountResults,
@@ -104,7 +104,7 @@ describe("P19 · Vista de resultados", () => {
   });
 
   it("mountResults enfoca el encabezado y conecta la repetición", () => {
-    const window = new Window();
+    const window = createWindow();
     const root = window.document.createElement("div");
     window.document.body.appendChild(root);
     let repeats = 0;
@@ -113,10 +113,10 @@ describe("P19 · Vista de resultados", () => {
     expect(window.document.activeElement).toBe(
       root.querySelector("[data-result-heading]")
     );
-    (root.querySelector("[data-quiz-repeat]") as HTMLElement).click();
+    (root.querySelector("[data-quiz-repeat]") as unknown as HTMLElement).click();
     expect(repeats).toBe(1);
     cleanup();
-    (root.querySelector("[data-quiz-repeat]") as HTMLElement).click();
+    (root.querySelector("[data-quiz-repeat]") as unknown as HTMLElement).click();
     expect(repeats).toBe(1);
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { Window } from "happy-dom";
+import { createWindow, happyEvent } from "../helpers/dom";
 import { mountQuiz } from "../../src/ui/quiz-controller";
 import { createDiagnostic } from "../../src/learning/application/diagnostic";
 import type { QuizBank } from "../../src/learning/application/ports/output";
@@ -12,7 +12,7 @@ import {
 } from "../helpers/fixtures";
 
 function setup(bank: QuizBank = quizBank) {
-  const window = new Window();
+  const window = createWindow();
   const document = window.document;
   const root = document.createElement("div");
   document.body.appendChild(root);
@@ -31,7 +31,7 @@ function setup(bank: QuizBank = quizBank) {
 
 function click(el: Element | null): void {
   expect(el).not.toBeNull();
-  (el as HTMLElement).click();
+  (el as unknown as HTMLElement).click();
 }
 
 function choose(root: HTMLElement, value: string): void {
@@ -40,7 +40,7 @@ function choose(root: HTMLElement, value: string): void {
   );
   expect(input).not.toBeNull();
   input!.checked = true;
-  input!.dispatchEvent(new (input!.ownerDocument.defaultView as Window).Event("change", { bubbles: true }));
+  input!.dispatchEvent(happyEvent(input!.ownerDocument.defaultView!, "change"));
 }
 
 function answerAllCorrect(root: HTMLElement, bank: QuizBank = quizBank): void {
@@ -71,7 +71,7 @@ describe("P18 · Controlador DOM del examen", () => {
   it("avanzar sin respuesta muestra el error junto al grupo y enfoca la pregunta", () => {
     const { root, document, cleanup } = setup();
     click(root.querySelector("[data-quiz-next]"));
-    const error = root.querySelector("[data-quiz-error]") as HTMLElement;
+    const error = root.querySelector("[data-quiz-error]") as unknown as HTMLElement;
     expect(error.hidden).toBe(false);
     expect(error.textContent!.length).toBeGreaterThan(0);
     expect(root.querySelector("[data-quiz-progress]")!.textContent).toBe(
@@ -170,7 +170,7 @@ describe("P18 · Controlador DOM del examen", () => {
   });
 
   it("versión caducada al finalizar ofrece iniciar un intento actual", () => {
-    const window = new Window();
+    const window = createWindow();
     const root = window.document.createElement("div");
     window.document.body.appendChild(root);
     let bank: QuizBank = quizBank;
@@ -261,7 +261,7 @@ describe("P18 · Controlador DOM · bordes y seguridad", () => {
   });
 
   it("error de validación del núcleo salta a la pregunta afectada", () => {
-    const window = new Window();
+    const window = createWindow();
     const root = window.document.createElement("div");
     window.document.body.appendChild(root);
     const ops = {
@@ -294,7 +294,7 @@ describe("P18 · Controlador DOM · bordes y seguridad", () => {
       )!;
       input.checked = true;
       input.dispatchEvent(
-        new (window as Window).Event("change", { bubbles: true })
+        happyEvent(window, "change")
       );
       click(root.querySelector("[data-quiz-next]"));
     }
@@ -303,13 +303,13 @@ describe("P18 · Controlador DOM · bordes y seguridad", () => {
       "Pregunta 3 de 5"
     );
     expect(
-      (root.querySelector("[data-quiz-error]") as HTMLElement).hidden
+      (root.querySelector("[data-quiz-error]") as unknown as HTMLElement).hidden
     ).toBe(false);
     cleanup();
   });
 
   it("error del núcleo con pregunta fuera de la selección no rompe el paso", () => {
-    const window = new Window();
+    const window = createWindow();
     const root = window.document.createElement("div");
     window.document.body.appendChild(root);
     const ops = {
@@ -341,7 +341,7 @@ describe("P18 · Controlador DOM · bordes y seguridad", () => {
       )!;
       input.checked = true;
       input.dispatchEvent(
-        new (window as Window).Event("change", { bubbles: true })
+        happyEvent(window, "change")
       );
       click(root.querySelector("[data-quiz-next]"));
     }
@@ -352,7 +352,7 @@ describe("P18 · Controlador DOM · bordes y seguridad", () => {
   });
 
   it("el aviso de versión caducada enfoca el botón de reinicio", () => {
-    const window = new Window();
+    const window = createWindow();
     const root = window.document.createElement("div");
     window.document.body.appendChild(root);
     let version = quizBank.quizVersion;
@@ -395,14 +395,12 @@ describe("P18 · Controlador DOM · bordes y seguridad", () => {
     stray.value = "z";
     root.appendChild(stray);
     stray.dispatchEvent(
-      new (root.ownerDocument.defaultView as Window).Event("change", {
-        bubbles: true,
-      })
+      happyEvent(root.ownerDocument.defaultView!, "change")
     );
     click(root.querySelector("[data-quiz-next]"));
     // Sigue sin respuesta: aparece el error de omisión.
     expect(
-      (root.querySelector("[data-quiz-error]") as HTMLElement).hidden
+      (root.querySelector("[data-quiz-error]") as unknown as HTMLElement).hidden
     ).toBe(false);
     cleanup();
   });
@@ -415,7 +413,7 @@ describe("P18 · Controlador DOM · presentación fina", () => {
       root.querySelector("[data-quiz-prompt]")
     );
     expect(
-      (root.querySelector("[data-quiz-error]") as HTMLElement).hidden
+      (root.querySelector("[data-quiz-error]") as unknown as HTMLElement).hidden
     ).toBe(true);
     expect(root.querySelector("[data-quiz-notice]")).toBeNull();
     expect(root.querySelectorAll("input:checked")).toHaveLength(0);
@@ -459,7 +457,7 @@ describe("P18 · Controlador DOM · presentación fina", () => {
   });
 
   it("tras versión caducada los controles del paso ya no operan", () => {
-    const window = new Window();
+    const window = createWindow();
     const root = window.document.createElement("div");
     window.document.body.appendChild(root);
     let version = quizBank.quizVersion;
@@ -499,7 +497,7 @@ describe("P18 · Controlador DOM · presentación fina", () => {
     input.value = "a";
     root.appendChild(input);
     input.dispatchEvent(
-      new (window as Window).Event("change", { bubbles: true })
+      happyEvent(window, "change")
     );
     const fakeNext = window.document.createElement("button");
     fakeNext.setAttribute("data-quiz-next", "");
