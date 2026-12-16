@@ -61,7 +61,14 @@ Alcance asignado de [`../PLAN_UI.md`](../PLAN_UI.md): **P01, P02, P04, P05**.
 ## Avance de `feature/ui-higth` · P03, P07, P10 y P24
 
 - **P03, en revisión:** se conserva `src/assets/canales-mobile.png` existente; se añadió `canales-desktop-reparado.png`, reconstruido con generación de imágenes a partir del arte existente. El original `canales-desktop.png` y `tmp-p03/` preexistentes no se modificaron. Falta aprobación visual frente a ambos PNG de referencia.
-- **P07, en curso:** portada con acción `/#temario`, `<picture>` decorativo, variantes AVIF/WebP, encuadre móvil y diagonal desde 960 px; espacio reservado con proporción en móvil y región posicionada en escritorio. Faltan comprobación visual y variantes de resolución con `srcset`/`sizes`.
+- **P07, en curso:** portada con acción `/#temario`, `<picture>` decorativo, variantes AVIF/WebP, encuadre móvil y diagonal desde 960 px; espacio reservado con proporción en móvil y región posicionada en escritorio. Falta comprobación visual; los candidatos de resolución con `srcset`/`sizes` se incorporaron tras la revisión del PR #3.
 - **P10, pendiente:** compilación correcta, pero no se pudo abrir el navegador (servicio de acceso no disponible); faltan capturas comparables en escritorio, móvil y anchos intermedios, y comprobar el ancla y destinos en navegador. La imagen de escritorio es una reconstrucción y puede diferir del diseño.
 - **P24, bloqueado:** `catalog-data.ts` y `quiz-data.ts` declaran contenido de muestra; faltan P21 y P23 y la entrega editorial real D03/D02 para ejecutar los seis casos y verificar enlaces y repetición.
 - Verificación: `bun run build` y `bun run typecheck` correctos; `bun test --coverage`: 200 pruebas correctas, líneas 99,94 %, funciones 97,41 % (inferior al mínimo de 98 %). `bun run test:mutate` no ejecutado: no se modificaron módulos TypeScript.
+
+### Revisión del PR #3
+
+- Corregido el ancho de la introducción en escritorio y añadidos cuatro candidatos AVIF y WebP por encuadre con `sizes` adaptado. Sigue pendiente la comparación visual en navegador.
+- El controlador del diagnóstico retira sus eventos antes de mostrar resultados; una prueba reproduce la repetición incompleta y verifica que el resultado anterior se conserva.
+- `bun test --coverage`: 201 pruebas correctas; cobertura global 99,94 % líneas y 97,41 % funciones. `bun run typecheck`, `bun run build` y `bun scripts/verify-build.ts`: correctos (16 páginas y 164 enlaces internos).
+- `bun run test:mutate`: 84,99 % global (1.406 eliminados, 10 tiempos agotados, 250 supervivientes); la configuración de la rama acepta 80 %, pero el resultado está por debajo del 98 % exigido por las instrucciones de la tarea. Incluye datos de muestra; el controlador del diagnóstico obtuvo 82,56 %. Se requiere ampliar la cobertura de mutaciones.

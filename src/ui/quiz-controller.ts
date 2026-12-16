@@ -162,6 +162,7 @@ export function mountQuiz(
     if (!state) return;
     const outcome = ops.finishDiagnostic(buildAttempt(state));
     if (outcome.kind === "completed") {
+      unmount();
       options.onComplete(outcome.result, outcome.persistence);
       return;
     }
@@ -229,8 +230,10 @@ export function mountQuiz(
   root.addEventListener("click", onClick);
   start();
 
-  return () => {
+  function unmount(): void {
     root.removeEventListener("change", onChange);
     root.removeEventListener("click", onClick);
-  };
+  }
+
+  return unmount;
 }

@@ -4,11 +4,21 @@ import { getImage } from "astro:assets";
 import desktopArt from "../assets/canales-desktop-reparado.png";
 import mobileArt from "../assets/canales-mobile.png";
 
+const desktopWidths = [480, 800, 1200, desktopArt.width];
+const mobileWidths = [320, 480, 640, mobileArt.width];
+const responsiveSet = async (
+  src: typeof desktopArt,
+  widths: number[],
+  format: "avif" | "webp",
+): Promise<string> => {
+  const images = await Promise.all(widths.map((width) => getImage({ src, width, format })));
+  return images.map((image, index) => `${image.src} ${widths[index]}w`).join(", ");
+};
 const [desktopAvif, desktopWebp, mobileAvif, mobileWebp] = await Promise.all([
-  getImage({ src: desktopArt, format: "avif" }),
-  getImage({ src: desktopArt, format: "webp" }),
-  getImage({ src: mobileArt, format: "avif" }),
-  getImage({ src: mobileArt, format: "webp" }),
+  responsiveSet(desktopArt, desktopWidths, "avif"),
+  responsiveSet(desktopArt, desktopWidths, "webp"),
+  responsiveSet(mobileArt, mobileWidths, "avif"),
+  responsiveSet(mobileArt, mobileWidths, "webp"),
 ]);
 // B:P12 inicio — la portada usa el catálogo estático
 import TopicList from "../components/TopicList.astro";
@@ -39,11 +49,11 @@ const homeIndexJson = JSON.stringify(composition.homeIndex()).replace(
       <a class="intro-action" href="/#temario">Explorar temario <span aria-hidden="true">→</span></a>
     </div>
     <picture class="intro-art" aria-hidden="true">
-      <source media="(min-width: 960px)" type="image/avif" srcset={desktopAvif.src} />
-      <source media="(min-width: 960px)" type="image/webp" srcset={desktopWebp.src} />
+      <source media="(min-width: 960px)" type="image/avif" srcset={desktopAvif} sizes="64vw" />
+      <source media="(min-width: 960px)" type="image/webp" srcset={desktopWebp} sizes="64vw" />
       <source media="(min-width: 960px)" srcset={desktopArt.src} />
-      <source type="image/avif" srcset={mobileAvif.src} />
-      <source type="image/webp" srcset={mobileWebp.src} />
+      <source type="image/avif" srcset={mobileAvif} sizes="100vw" />
+      <source type="image/webp" srcset={mobileWebp} sizes="100vw" />
       <img src={mobileArt.src} width={mobileArt.width} height={mobileArt.height} alt="" fetchpriority="high" />
     </picture>
   </section>
@@ -118,7 +128,7 @@ const homeIndexJson = JSON.stringify(composition.homeIndex()).replace(
   @media (min-width: 960px) {
     .intro-shell { position: relative; min-height: clamp(530px, 35.4vw, 650px); }
     .intro-shell > .shell-inner { position: relative; z-index: 1; padding-inline: 3.4%; }
-    .intro-shell h1, .intro-copy { max-width: 39%; }
+    .intro-shell h1 { max-width: 39%; }
     .intro-art {
       position: absolute;
       right: 0;
@@ -146,6 +156,10 @@ const homeIndexJson = JSON.stringify(composition.homeIndex()).replace(
     font-size: var(--text-intro);
     line-height: var(--leading-intro);
     color: var(--body);
+  }
+
+  @media (min-width: 960px) {
+    .intro-copy { max-width: min(38ch, 39%); }
   }
 
   @media (min-width: 768px) {
