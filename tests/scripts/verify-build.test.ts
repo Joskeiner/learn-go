@@ -26,6 +26,23 @@ function fixture(): string {
 }
 
 describe("PR #2 · P3 · Verificador de build", () => {
+  it.each([
+    ['<main id="contenido"></main>', true],
+    ["<main id='contenido'></main>", true],
+    ['<main data-id="contenido"></main>', false],
+    ["<main></main>", false],
+  ])("valida el atributo id real en %s", (target, valid) => {
+    const dist = fixture();
+    writeFileSync(
+      join(dist, "index.html"),
+      `<html><body><a href="#contenido">Saltar</a>${target}
+       <script type="application/json" id="home-index">{}</script></body></html>`
+    );
+    const errors = verifyBuild(dist);
+    expect(errors.some((e) => e.includes("ancla local inexistente #contenido"))).toBe(!valid);
+    rmSync(dist, { recursive: true, force: true });
+  });
+
   it("un ancla local con ID presente pasa; sin el ID falla", () => {
     const dist = fixture();
     const ok = verifyBuild(dist);

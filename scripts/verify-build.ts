@@ -28,8 +28,14 @@ function resolveHref(href: string): { file: string; anchor: string | null } | nu
   return { file: join(pathPart, "index.html"), anchor };
 }
 
-function hasAnchor(html: string, anchor: string): boolean {
-  return html.includes(`id="${anchor}"`);
+function collectAnchorIds(html: string): Set<string> {
+  const ids = new Set<string>();
+  for (const [, tag] of html.matchAll(/<([^>]*)>/g)) {
+    for (const match of tag!.matchAll(/(?:^|\s)id\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/gi)) {
+      ids.add(match[1] ?? match[2] ?? match[3] ?? "");
+    }
+  }
+  return ids;
 }
 
 /** Módulos JS alcanzados desde un archivo: imports estáticos y dinámicos. */
@@ -48,6 +54,7 @@ export function verifyBuild(dist: string): string[] {
 
   for (const page of pages) {
     const html = readFileSync(page, "utf8");
+    const anchorIds = collectAnchorIds(html);
     const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]!);
     for (const href of hrefs) {
       if (href.startsWith("http") || href.startsWith("mailto:")) continue;
@@ -56,7 +63,7 @@ export function verifyBuild(dist: string): string[] {
         const anchor = href.slice(1);
         if (anchor.length === 0) continue;
         links++;
-        if (!hasAnchor(html, anchor)) {
+        if (!anchorIds.has(anchor)) {
           errors.push(`${page.replace(dist, "")}: ancla local inexistente ${href}`);
         }
         continue;
@@ -70,7 +77,8 @@ export function verifyBuild(dist: string): string[] {
         continue;
       }
       if (target.anchor && file.endsWith(".html")) {
-        if (!hasAnchor(readFileSync(file, "utf8"), target.anchor)) {
+        const targetIds = file === page ? anchorIds : collectAnchorIds(readFileSync(file, "utf8"));
+        if (!targetIds.has(target.anchor)) {
           errors.push(`${page.replace(dist, "")}: ancla inexistente ${href}`);
         }
       }
