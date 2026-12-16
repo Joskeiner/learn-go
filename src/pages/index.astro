@@ -64,7 +64,7 @@ const homeIndexJson = JSON.stringify(composition.homeIndex()).replace(
 <style>
   .intro-shell {
     background-color: var(--hero);
-    padding-block-start: calc(var(--header-scroll-offset) + var(--space-8));
+    padding-block-start: calc(var(--header-reserve, var(--header-scroll-offset)) + var(--space-8));
     padding-block-end: var(--space-12);
     padding-inline: var(--space-5);
   }

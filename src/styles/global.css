@@ -149,3 +149,17 @@ button {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* B:PR2 inicio — reserva del encabezado según la mejora del menú (PR #2).
+   Con el menú mejorado (o sin soporte de :has) se reserva el alto de la
+   barra fija; sin JS en móvil la barra fluye y no hace falta reserva. */
+:root {
+  --header-reserve: var(--header-scroll-offset);
+}
+
+@media (max-width: 767px) {
+  html:has(.site-header:not([data-menu-enhanced="true"])) {
+    --header-reserve: 0px;
+  }
+}
+/* B:PR2 fin */

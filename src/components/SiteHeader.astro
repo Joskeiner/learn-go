@@ -137,6 +137,17 @@ const { currentPath = "/" } = Astro.props;
   }
   /* B:P06 fin */
 
+  /* B:PR2 inicio — sin JS la barra móvil fluye con la página: los tres
+     enlaces apilados no se superponen al contenido (revisión PR #2). */
+  @media (max-width: 767px) {
+    .site-header:not([data-menu-enhanced="true"]) {
+      position: static;
+      margin: calc(var(--header-top-mobile) + env(safe-area-inset-top))
+        0.9375rem 0;
+    }
+  }
+  /* B:PR2 fin */
+
   .brand-link {
     display: inline-flex;
     align-items: center;
