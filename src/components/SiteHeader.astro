@@ -59,11 +59,11 @@ const { currentPath = "/" } = Astro.props;
         ))
       }
     </nav>
-    <div class="header-nav header-nav-placeholder" aria-hidden="true">
-      {NAV_DESTINATIONS.map((destination) => (
-        <span class="nav-link">{destination.label}</span>
-      ))}
-    </div>
+  </div>
+  <div class="header-nav header-nav-placeholder" aria-hidden="true">
+    {NAV_DESTINATIONS.map((destination) => (
+      <span class="nav-link">{destination.label}</span>
+    ))}
   </div>
 </header>
 
@@ -189,6 +189,8 @@ const { currentPath = "/" } = Astro.props;
     align-items: stretch;
     gap: var(--space-1);
     padding: var(--space-2);
+    max-height: max(44px, calc(100dvh - var(--header-top-mobile) - var(--header-height-mobile) - env(safe-area-inset-top) - 3rem));
+    overflow-y: auto;
     border-radius: var(--radius-header-mobile);
     background-color: var(--glass-solid);
     border: 1px solid var(--glass-edge);
@@ -259,7 +261,7 @@ const { currentPath = "/" } = Astro.props;
       box-shadow: none;
     }
 
-    .site-header[data-menu-enhanced="true"] .header-nav-placeholder {
+    .header-nav-placeholder {
       display: none;
     }
 
