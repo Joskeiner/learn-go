@@ -49,8 +49,8 @@ const homeIndexJson = JSON.stringify(composition.homeIndex()).replace(
       <a class="intro-action" href="/#temario">Explorar temario <span aria-hidden="true">→</span></a>
     </div>
     <picture class="intro-art" aria-hidden="true">
-      <source media="(min-width: 960px)" type="image/avif" srcset={desktopAvif} sizes="64vw" />
-      <source media="(min-width: 960px)" type="image/webp" srcset={desktopWebp} sizes="64vw" />
+      <source media="(min-width: 960px)" type="image/avif" srcset={desktopAvif} sizes="(min-width: 1680px) 1075px, 64vw" />
+      <source media="(min-width: 960px)" type="image/webp" srcset={desktopWebp} sizes="(min-width: 1680px) 1075px, 64vw" />
       <source media="(min-width: 960px)" srcset={desktopArt.src} />
       <source type="image/avif" srcset={mobileAvif} sizes="100vw" />
       <source type="image/webp" srcset={mobileWebp} sizes="100vw" />
@@ -131,10 +131,10 @@ const homeIndexJson = JSON.stringify(composition.homeIndex()).replace(
     .intro-shell h1 { max-width: 39%; }
     .intro-art {
       position: absolute;
-      right: 0;
+      right: max(0px, calc((100% - var(--container-max)) / 2));
       top: calc(-1 * var(--header-scroll-offset));
       bottom: 0;
-      width: 64%;
+      width: min(64%, calc(var(--container-max) * 0.64));
       aspect-ratio: auto;
       clip-path: polygon(21.5% 0, 100% 0, 100% 100%, 0 100%);
     }

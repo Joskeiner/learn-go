@@ -72,3 +72,10 @@ Alcance asignado de [`../PLAN_UI.md`](../PLAN_UI.md): **P01, P02, P04, P05**.
 - El controlador del diagnóstico retira sus eventos antes de mostrar resultados; una prueba reproduce la repetición incompleta y verifica que el resultado anterior se conserva.
 - `bun test --coverage`: 201 pruebas correctas; cobertura global 99,94 % líneas y 97,41 % funciones. `bun run typecheck`, `bun run build` y `bun scripts/verify-build.ts`: correctos (16 páginas y 164 enlaces internos).
 - `bun run test:mutate`: 84,99 % global (1.406 eliminados, 10 tiempos agotados, 250 supervivientes); la configuración de la rama acepta 80 %, pero el resultado está por debajo del 98 % exigido por las instrucciones de la tarea. Incluye datos de muestra; el controlador del diagnóstico obtuvo 82,56 %. Se requiere ampliar la cobertura de mutaciones.
+
+### Segunda revisión del PR #3
+
+- La imagen de escritorio usa el mismo ancho máximo y centrado que el texto; `sizes` refleja el límite del contenedor. Queda pendiente confirmar visualmente en Chromium a 2560 y 3840 px: el servicio de acceso al navegador no estaba disponible.
+- Incorporada la corrección del PR #2 para descartar resultados con selecciones vacías o duplicadas; las pruebas se ejecutaron antes del cambio (cinco fallos reproducidos) y después (siete pruebas correctas).
+- `bun test --coverage`: 208 pruebas correctas, 99,94 % de líneas y 97,41 % de funciones. `bun run typecheck`, `bun run build` y `bun scripts/verify-build.ts` correctos (16 páginas, 164 enlaces).
+- `bun run test:mutate`: 85,07 % global (1.413 eliminados, 11 tiempos agotados y 250 supervivientes); inferior al 98 % exigido. Permanece pendiente el trabajo de cobertura y mutation testing global.
