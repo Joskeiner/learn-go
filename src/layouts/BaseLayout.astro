@@ -1,0 +1,49 @@
+---
+import "../styles/tokens.css";
+import "../styles/global.css";
+import SiteHeader from "../components/SiteHeader.astro";
+import {
+  SITE_LANG,
+  SKIP_LINK_LABEL,
+  SKIP_LINK_TARGET,
+  formatPageTitle,
+  resolveDescription,
+} from "../ui/site";
+
+export interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description } = Astro.props;
+const resolvedTitle = formatPageTitle(title);
+const resolvedDescription = resolveDescription(description);
+---
+
+<!doctype html>
+<html lang={SITE_LANG}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content={resolvedDescription} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      rel="preload"
+      href="/fonts/google-sans-flex-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <title>{resolvedTitle}</title>
+  </head>
+  <body>
+    <a class="skip-link" href={SKIP_LINK_TARGET}>{SKIP_LINK_LABEL}</a>
+    <slot name="header">
+      <SiteHeader currentPath={Astro.url.pathname} />
+    </slot>
+    <main id="contenido" tabindex="-1">
+      <slot />
+    </main>
+  </body>
+</html>

@@ -1,0 +1,51 @@
+---
+export interface Props {
+  name: "menu" | "close" | "arrow" | "layers";
+  size?: number;
+  class?: string;
+}
+
+const { name, size = 24, class: className } = Astro.props;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+  class={className}
+>
+  {name === "menu" && (
+    <>
+      <line x1="4" y1="7" x2="20" y2="7" />
+      <line x1="4" y1="12" x2="20" y2="12" />
+      <line x1="4" y1="17" x2="20" y2="17" />
+    </>
+  )}
+  {name === "close" && (
+    <>
+      <line x1="6" y1="6" x2="18" y2="18" />
+      <line x1="18" y1="6" x2="6" y2="18" />
+    </>
+  )}
+  {name === "arrow" && (
+    <>
+      <line x1="5" y1="12" x2="19" y2="12" />
+      <polyline points="13 6 19 12 13 18" />
+    </>
+  )}
+  {name === "layers" && (
+    <>
+      <polygon points="12 3 3 8 12 13 21 8 12 3" />
+      <polyline points="3 13 12 18 21 13" />
+      <polyline points="3 18 12 23 21 18" />
+    </>
+  )}
+</svg>

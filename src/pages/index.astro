@@ -1,0 +1,63 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout>
+  <section class="intro-shell" aria-labelledby="portada-titulo">
+    <div class="shell-inner">
+      <h1 id="portada-titulo">
+        Cómo funciona<br />
+        Go por dentro
+      </h1>
+      <p class="intro-copy">
+        Explora la concurrencia, la memoria y el runtime con ejemplos de Go.
+      </p>
+    </div>
+  </section>
+
+  <section id="temario" class="section-shell" tabindex="-1" aria-labelledby="temario-titulo">
+    <div class="shell-inner">
+      <h2 id="temario-titulo">Temas avanzados</h2>
+    </div>
+  </section>
+
+  <section class="section-shell" aria-labelledby="diagnostico-titulo">
+    <div class="shell-inner">
+      <h2 id="diagnostico-titulo">¿Qué necesitas reforzar?</h2>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .intro-shell {
+    background-color: var(--hero);
+    padding-block-start: calc(var(--header-scroll-offset) + var(--space-8));
+    padding-block-end: var(--space-12);
+    padding-inline: var(--space-5);
+  }
+
+  .section-shell {
+    padding-block: var(--space-8);
+    padding-inline: var(--space-5);
+  }
+
+  .shell-inner {
+    max-width: var(--container-max);
+    margin-inline: auto;
+  }
+
+  .intro-copy {
+    margin-top: var(--space-4);
+    max-width: 38ch;
+    font-size: var(--text-intro);
+    line-height: var(--leading-intro);
+    color: var(--body);
+  }
+
+  @media (min-width: 768px) {
+    .intro-shell,
+    .section-shell {
+      padding-inline: 3.4%;
+    }
+  }
+</style>

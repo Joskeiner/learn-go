@@ -1,0 +1,24 @@
+{
+  "name": "learn-go",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev": "bunx --bun astro dev",
+    "build": "bunx --bun astro build",
+    "preview": "bunx --bun astro preview",
+    "astro": "bunx --bun astro",
+    "typecheck": "bunx tsc --noEmit",
+    "test": "bun test",
+    "test:mutate": "PATH=/opt/homebrew/bin:$PATH ./node_modules/.bin/stryker run"
+  },
+  "dependencies": {
+    "astro": "^7.5.1"
+  },
+  "devDependencies": {
+    "@stryker-mutator/core": "^9.0.0",
+    "@types/bun": "latest",
+    "happy-dom": "^17.0.0",
+    "typescript": "^5.8.0"
+  }
+}
