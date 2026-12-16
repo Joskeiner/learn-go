@@ -60,6 +60,7 @@ Alcance asignado de [`../PLAN_UI.md`](../PLAN_UI.md): **P01, P02, P04, P05**.
 - Retirado `typecheck:core`: dependía de `tsconfig.core.json`, correspondiente a una etapa posterior y ausente en esta rama.
 - Verificación posterior: `bun test --coverage` pasó (25 pruebas; 100 % de líneas y funciones), `bun run typecheck` y `bun run build` finalizaron sin errores. No se modificaron módulos TypeScript; el resultado de mutation testing indicado arriba corresponde a la ejecución anterior.
 - Los enlaces a Laboratorios y Diagnóstico se mantienen pendientes por decisión del usuario.
+- Revisión posterior: el encabezado ahora permanece en el flujo al iniciar el menú y reserva en móvil el espacio de la navegación sin JavaScript, para evitar que el título salte. Se volvieron a ejecutar `bun test --coverage` (25 pruebas; 100 % de líneas y funciones), `bun run typecheck` y `bun run build` sin errores. Queda pendiente comprobar el desplazamiento visual en un navegador real.
 
 ## Siguiente paso disponible en `PLAN_UI.md`
 

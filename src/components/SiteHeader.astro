@@ -59,6 +59,11 @@ const { currentPath = "/" } = Astro.props;
         ))
       }
     </nav>
+    <div class="header-nav header-nav-placeholder" aria-hidden="true">
+      {NAV_DESTINATIONS.map((destination) => (
+        <span class="nav-link">{destination.label}</span>
+      ))}
+    </div>
   </div>
 </header>
 
@@ -73,19 +78,9 @@ const { currentPath = "/" } = Astro.props;
 
 <style>
   .site-header {
-    position: fixed;
+    position: sticky;
     top: calc(var(--header-top-mobile) + env(safe-area-inset-top));
-    left: 0.9375rem;
-    right: 0.9375rem;
     z-index: 100;
-  }
-
-  /* Reserve the full height of the navigation until the menu is enhanced. */
-  .site-header:not([data-menu-enhanced="true"]) {
-    position: relative;
-    top: auto;
-    left: auto;
-    right: auto;
     margin: calc(var(--header-top-mobile) + env(safe-area-inset-top)) 0.9375rem 0;
   }
 
@@ -171,7 +166,16 @@ const { currentPath = "/" } = Astro.props;
     padding-bottom: var(--space-2);
   }
 
-  .site-header[data-menu-enhanced="true"] .header-nav {
+  .header-nav-placeholder {
+    display: none;
+    visibility: hidden;
+  }
+
+  .site-header[data-menu-enhanced="true"] .header-nav-placeholder {
+    display: flex;
+  }
+
+  .site-header[data-menu-enhanced="true"] nav.header-nav {
     position: absolute;
     top: calc(100% + var(--space-2));
     left: 0;
@@ -218,13 +222,7 @@ const { currentPath = "/" } = Astro.props;
   @media (min-width: 768px) {
     .site-header {
       top: calc(var(--header-top-desktop) + env(safe-area-inset-top));
-      left: 1.625rem;
-      right: 1.625rem;
       max-width: calc(var(--container-max) - 3.25rem);
-      margin-inline: auto;
-    }
-
-    .site-header:not([data-menu-enhanced="true"]) {
       margin: calc(var(--header-top-desktop) + env(safe-area-inset-top)) auto 0;
       width: calc(100% - 3.25rem);
     }
@@ -240,8 +238,8 @@ const { currentPath = "/" } = Astro.props;
       display: none !important;
     }
 
-    .header-nav,
-    .site-header[data-menu-enhanced="true"] .header-nav {
+    nav.header-nav,
+    .site-header[data-menu-enhanced="true"] nav.header-nav {
       position: static;
       display: flex;
       flex-direction: row;
@@ -253,6 +251,10 @@ const { currentPath = "/" } = Astro.props;
       border-radius: 0;
       background-color: transparent;
       box-shadow: none;
+    }
+
+    .site-header[data-menu-enhanced="true"] .header-nav-placeholder {
+      display: none;
     }
 
     .site-header[data-menu-enhanced="true"] .header-nav[hidden] {
