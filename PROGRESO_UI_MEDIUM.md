@@ -29,6 +29,8 @@ Coordinación con el agente A (`ui-low`, P01/P02/P04/P05): ver
 
 ## Verificación registrada
 
+- Medición posterior sobre `c8d6204` con pruebas adicionales, `bun run test:mutate -- --reporters json` y configuración general `stryker.config.mjs`: **96,22 %**, inferior al 98 % exigido. La medición anterior de 90,23 % usa otra configuración; no son directamente comparables. Siguen pendientes mutantes en controladores, diagnóstico y validaciones.
+
 - `bun test`: **200 pruebas, 0 fallos** (incluye las 25 de A tras fusionar `888f441`).
 - `bun run typecheck` (tsconfig de A, estricto): **0 errores**.
 - `bunx tsc -p tsconfig.core.json`: núcleo solo con lib ES2022, `types: []` ✓.

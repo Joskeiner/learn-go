@@ -407,6 +407,24 @@ describe("P18 · Controlador DOM · bordes y seguridad", () => {
 });
 
 describe("P18 · Controlador DOM · presentación fina", () => {
+  it("conserva la duda elegida al avanzar y regresar", () => {
+    const { root, cleanup } = setup();
+    choose(root, "__duda__");
+    click(root.querySelector("[data-quiz-next]"));
+    click(root.querySelector("[data-quiz-prev]"));
+    const checked = root.querySelector<HTMLInputElement>('input[name="quiz-respuesta"]:checked');
+    expect(checked?.value).toBe("__duda__");
+    expect(root.querySelectorAll("input:checked")).toHaveLength(1);
+    cleanup();
+  });
+
+  it("al responder después de una omisión oculta el error", () => {
+    const { root, cleanup } = setup();
+    click(root.querySelector("[data-quiz-next]"));
+    choose(root, "a");
+    expect(root.querySelector<HTMLElement>("[data-quiz-error]")!.hidden).toBe(true);
+    cleanup();
+  });
   it("el montaje inicial no roba el foco ni muestra error o aviso", () => {
     const { root, document, cleanup } = setup();
     expect(document.activeElement).not.toBe(
