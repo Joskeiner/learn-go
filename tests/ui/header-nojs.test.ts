@@ -15,9 +15,9 @@ describe("PR #2 · P2 · Encabezado móvil sin JavaScript", () => {
     expect(header).toContain("header-nav-placeholder");
     expect(block).toContain("env(safe-area-inset-top)");
     expect(header).toContain("overflow-y: auto");
-    expect(header).toContain('.site-header[data-menu-enhanced="true"] nav.header-nav');
+    expect(header).toContain(".menu-disclosure[open] ~ .header-nav");
     expect(header).toContain("flex-wrap: nowrap");
-    expect(header).toContain("margin-top: var(--space-2)");
+    expect(header).toContain("top: calc(100% + var(--space-2))");
   });
 
   it("la reserva de espacio se coordina con el estado del menú", () => {
@@ -47,10 +47,10 @@ describe("PR #2 · P2 · Encabezado móvil sin JavaScript", () => {
 
   it("sin mejora del menú los tres enlaces siguen en el marcado", () => {
     const header = read("src/components/SiteHeader.astro");
-    // El botón solo aparece con JS; los enlaces no dependen del script.
-    expect(header).toContain(
-      '.site-header:not([data-menu-enhanced="true"]) .menu-toggle'
-    );
+    // El control nativo permite abrir el panel aunque JavaScript no cargue.
+    expect(header).toContain("<details");
+    expect(header).toContain("<summary");
+    expect(header).toContain(".menu-disclosure[open] ~ .header-nav");
     expect(header).toContain("NAV_DESTINATIONS.map");
   });
 });
