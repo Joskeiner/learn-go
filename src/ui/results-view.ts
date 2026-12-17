@@ -173,10 +173,10 @@ export function mountResults(
   options: ResultsMountOptions
 ): () => void {
   root.innerHTML = renderResultHtml(view);
-  root.querySelector<HTMLElement>("[data-result-heading]")?.focus();
+  root.querySelector<HTMLElement>("[data-result-heading]")!.focus();
+  // Los clics dentro de la vista siempre tienen un elemento como destino.
   const onClick = (event: Event): void => {
-    const target = event.target as HTMLElement | null;
-    if (target && typeof target.closest === "function" && target.closest("[data-quiz-repeat]")) {
+    if ((event.target as Element).closest("[data-quiz-repeat]")) {
       options.onRepeat();
     }
   };

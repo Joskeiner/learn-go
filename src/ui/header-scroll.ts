@@ -49,7 +49,7 @@ export function mountHeaderScroll(
 
   const sync = (): void => {
     const next = nextHeaderScrollState(state, env.scrollY);
-    if (next === state && root.dataset.scrolled !== undefined) {
+    if (next === state) {
       return;
     }
     state = next;

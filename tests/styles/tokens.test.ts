@@ -61,6 +61,15 @@ describe("P02 · Tokens, tipografía, espaciado y foco", () => {
     expect(css).toContain("--radius-header-mobile: 0.75rem");
   });
 
+  it("deriva la reserva del encabezado de la altura real de la barra compacta", () => {
+    const css = readFileSync(TOKENS_PATH, "utf8");
+
+    expect(css).toContain("--header-height-mobile: 3.375rem");
+    expect(css).toContain(
+      "--header-scroll-offset: calc(var(--header-top-mobile) + var(--header-height-mobile) + var(--space-4))",
+    );
+  });
+
   it("aloja los archivos WOFF2 variables de Google Sans Flex y su licencia", () => {
     expect(existsSync(join(FONTS_DIR, "google-sans-flex-latin.woff2"))).toBe(true);
     expect(existsSync(join(FONTS_DIR, "google-sans-flex-latin-ext.woff2"))).toBe(true);
