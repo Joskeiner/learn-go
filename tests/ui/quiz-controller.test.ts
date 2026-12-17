@@ -526,3 +526,26 @@ describe("P18 · Controlador DOM · presentación fina", () => {
     cleanup();
   });
 });
+
+
+describe("Repetición del diagnóstico", () => {
+  it("conserva el resultado al abandonar una repetición incompleta", () => {
+    const bank: QuizBank = { ...quizBank, variants: {} };
+    const { root, ops, store, completions } = setup(bank);
+    answerAllCorrect(root, bank);
+    const previous = store.current;
+    expect(previous).not.toBeNull();
+    expect(completions).toHaveLength(1);
+
+    const cleanup = mountQuiz(root, ops, { onComplete: () => {} });
+    const question = bank.questions.find((q) => q.id === bank.initialSelection[0])!;
+    const wrong = question.options.find((option) => option.id !== question.correctId)!;
+    choose(root, wrong.id);
+    click(root.querySelector("[data-quiz-next]"));
+
+    expect(root.querySelector("[data-quiz-progress]")!.textContent).toBe("Pregunta 2 de 5");
+    expect(store.current).toEqual(previous);
+    expect(completions).toHaveLength(1);
+    cleanup();
+  });
+});
