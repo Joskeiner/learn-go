@@ -15,6 +15,7 @@ export default {
     // adaptadores (tests/adapters/content.test.ts) y la compilación.
     "!src/learning/adapters/content/data/**",
     "src/ui/quiz-flow.ts",
+    "src/ui/diagnostic-page.ts",
     "src/ui/quiz-controller.ts",
     "src/ui/results-view.ts",
     "src/ui/home-controller.ts",
