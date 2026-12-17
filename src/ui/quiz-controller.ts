@@ -119,15 +119,14 @@ export function mountQuiz(
   let state: QuizFlowState | null = null;
   let notice: string | null = null;
   let stale: boolean;
-  let firstRender = true;
+  let firstRender: boolean;
 
   const focusPrompt = (): void => {
-    root.querySelector<HTMLElement>("[data-quiz-prompt]")?.focus();
+    root.querySelector<HTMLElement>("[data-quiz-prompt]")!.focus();
   };
 
-  const render = (): void => {
-    if (!state) return;
-    root.innerHTML = stepHtml(state, notice);
+  const render = (current: QuizFlowState): void => {
+    root.innerHTML = stepHtml(current, notice);
     if (!firstRender) {
       focusPrompt();
     }
@@ -138,7 +137,7 @@ export function mountQuiz(
     root.innerHTML = `
       <p class="quiz-notice" data-quiz-notice role="alert">${STALE_NOTICE}</p>
       <button type="button" class="quiz-primary" data-quiz-restart>Iniciar nuevo intento</button>`;
-    root.querySelector<HTMLElement>("[data-quiz-restart]")?.focus();
+    root.querySelector<HTMLElement>("[data-quiz-restart]")!.focus();
   };
 
   const start = (): void => {
@@ -157,12 +156,11 @@ export function mountQuiz(
     if (startResult.reusedSelection) {
       notice = REUSED_NOTICE;
     }
-    render();
+    render(state);
   };
 
-  const finish = (): void => {
-    if (!state) return;
-    const outcome = ops.finishDiagnostic(buildAttempt(state));
+  const finish = (current: QuizFlowState): void => {
+    const outcome = ops.finishDiagnostic(buildAttempt(current));
     if (outcome.kind === "completed") {
       unmount();
       options.onComplete(outcome.result, outcome.persistence);
@@ -174,30 +172,28 @@ export function mountQuiz(
       return;
     }
     // Error de validación del núcleo: volver a la pregunta afectada.
-    const index = state.questions.findIndex((q) => q.id === outcome.questionId);
+    const index = current.questions.findIndex((q) => q.id === outcome.questionId);
     if (index >= 0) {
-      state = { ...state, index, errorQuestionId: outcome.questionId };
-      render();
+      state = { ...current, index, errorQuestionId: outcome.questionId };
+      render(state);
     }
   };
 
   const onChange = (event: Event): void => {
     if (!state || stale) return;
-    const target = event.target as HTMLInputElement | null;
-    if (!target || target.name !== "quiz-respuesta") return;
+    const target = event.target as HTMLInputElement;
+    if (target.name !== "quiz-respuesta") return;
     state = selectAnswer(
       state,
       target.value === UNKNOWN_VALUE
         ? { kind: "unknown" }
         : { kind: "option", optionId: target.value }
     );
-    const error = root.querySelector<HTMLElement>("[data-quiz-error]");
-    if (error) error.hidden = true;
+    root.querySelector<HTMLElement>("[data-quiz-error]")!.hidden = true;
   };
 
   const onClick = (event: Event): void => {
-    const target = event.target as HTMLElement | null;
-    if (!target || typeof target.closest !== "function") return;
+    const target = event.target as Element;
     if (target.closest("[data-quiz-restart]")) {
       start();
       return;
@@ -205,26 +201,19 @@ export function mountQuiz(
     if (!state || stale) return;
     if (target.closest("[data-quiz-prev]")) {
       state = goPrevious(state);
-      render();
+      render(state);
       return;
     }
     if (target.closest("[data-quiz-next]")) {
-      const before = state;
       const next = goNext(state);
-      if (next.errorQuestionId) {
-        state = next;
-        const error = root.querySelector<HTMLElement>("[data-quiz-error]");
-        if (error) error.hidden = false;
-        focusPrompt();
-        return;
-      }
-      if (isLastStep(before)) {
-        state = next;
-        finish();
+      // Último paso respondido: se envía el intento. Si falta respuesta, goNext
+      // marca el error y el paso se vuelve a presentar con el aviso.
+      if (!next.errorQuestionId && isLastStep(state)) {
+        finish(next);
         return;
       }
       state = next;
-      render();
+      render(state);
     }
   };
 

@@ -86,7 +86,8 @@
   --container-max: 105rem;
   --header-top-mobile: 0.625rem;
   --header-top-desktop: 1rem;
-  --header-height-mobile: 3rem;
+  /* Altura real de la barra compacta: marca 44 px + relleno 8 px + borde 2 px. */
+  --header-height-mobile: 3.375rem;
   --header-height-desktop: 3.875rem;
   --header-scroll-offset: calc(var(--header-top-mobile) + var(--header-height-mobile) + var(--space-4));
 

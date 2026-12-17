@@ -72,10 +72,10 @@ export function createStaticComposition(
   const queries = createCatalogQueries(catalogReader);
   const content = catalogReader.readContent();
 
-  function topicOfConcept(conceptId: string): Topic | null {
-    const concept = content.concepts.find((c) => c.id === conceptId);
-    if (!concept) return null;
-    return content.topics.find((t) => t.id === concept.topicId) ?? null;
+  // El catálogo validado garantiza que todo concepto referido existe y tiene tema.
+  function topicOfConcept(conceptId: string): Topic {
+    const concept = content.concepts.find((c) => c.id === conceptId)!;
+    return content.topics.find((t) => t.id === concept.topicId)!;
   }
 
   return {
@@ -125,9 +125,8 @@ export function createStaticComposition(
     lessonView(id: string): LessonView | null {
       const lesson = content.lessons.find((l) => l.id === id);
       if (!lesson) return null;
-      const topic = lesson.conceptIds
-        .map(topicOfConcept)
-        .find((t): t is Topic => t !== null) ?? null;
+      const firstConceptId = lesson.conceptIds[0];
+      const topic = firstConceptId === undefined ? null : topicOfConcept(firstConceptId);
       const concept = content.concepts.find((c) => c.lessonId === id);
       return {
         lesson,
@@ -139,20 +138,20 @@ export function createStaticComposition(
     labView(id: string): LabView | null {
       const lab = content.labs.find((l) => l.id === id);
       if (!lab) return null;
-      const concept = content.concepts.find((c) => c.id === lab.conceptId);
+      const concept = content.concepts.find((c) => c.id === lab.conceptId)!;
       const topic = topicOfConcept(lab.conceptId);
       return {
         lab,
-        lessonHref: concept ? routes.lesson(concept.lessonId) : null,
-        topicTitle: topic?.title ?? null,
-        topicHref: topic ? routes.topic(topic.id) : null,
+        lessonHref: routes.lesson(concept.lessonId),
+        topicTitle: topic.title,
+        topicHref: routes.topic(topic.id),
       };
     },
     labIndex() {
       return content.topics.map((topic) => ({
         topic,
         labs: content.labs
-          .filter((lab) => topicOfConcept(lab.conceptId)?.id === topic.id)
+          .filter((lab) => topicOfConcept(lab.conceptId).id === topic.id)
           .map((lab) => ({ lab, href: routes.lab(lab.id) })),
       }));
     },

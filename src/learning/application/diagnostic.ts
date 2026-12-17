@@ -70,11 +70,11 @@ export function createDiagnostic(deps: DiagnosticDeps): DiagnosticOperations {
     previousIds: readonly string[],
     conceptId: string,
   ): string | null {
-    for (const candidate of bank.variants[conceptId] ?? []) {
-      const question = byId.get(candidate);
+    const candidates = bank.variants[conceptId];
+    if (!candidates) return null;
+    for (const candidate of candidates) {
       if (
-        question &&
-        question.conceptId === conceptId &&
+        byId.get(candidate)?.conceptId === conceptId &&
         !previousIds.includes(candidate)
       ) {
         return candidate;
@@ -93,14 +93,12 @@ export function createDiagnostic(deps: DiagnosticDeps): DiagnosticOperations {
     const coveredConcepts = new Set(
       previousIds.map((id) => byId.get(id)!.conceptId),
     );
-    const order: string[] = [];
+    const order = new Set<string>();
     if (previous.recommendation) {
-      order.push(previous.recommendation.conceptId);
+      order.add(previous.recommendation.conceptId);
     }
     for (const conceptId of bank.conceptOrder) {
-      if (coveredConcepts.has(conceptId) && !order.includes(conceptId)) {
-        order.push(conceptId);
-      }
+      if (coveredConcepts.has(conceptId)) order.add(conceptId);
     }
     for (const conceptId of order) {
       const variant = findVariant(bank, byId, previousIds, conceptId);
@@ -154,16 +152,21 @@ export function createDiagnostic(deps: DiagnosticDeps): DiagnosticOperations {
         return { kind: "invalid", questionId: id, reason: "unknown-question" };
       }
     }
-    const expected = emitted?.questionIds ?? [];
+    // Sin inicio previo no hay selección emitida: cualquier intento es un desajuste.
+    if (!emitted) {
+      return { kind: "invalid", questionId: ids[0] ?? "", reason: "selection-mismatch" };
+    }
+    const expected = emitted.questionIds;
     const length = Math.max(ids.length, expected.length);
-    for (let i = 0; i < length; i++) {
-      if (ids[i] !== expected[i]) {
-        return {
-          kind: "invalid",
-          questionId: ids[i] ?? expected[i] ?? "",
-          reason: "selection-mismatch",
-        };
-      }
+    const mismatch = Array.from({ length }, (_, i) => i).find(
+      (i) => ids[i] !== expected[i],
+    );
+    if (mismatch !== undefined) {
+      return {
+        kind: "invalid",
+        questionId: (ids[mismatch] ?? expected[mismatch])!,
+        reason: "selection-mismatch",
+      };
     }
     return null;
   }

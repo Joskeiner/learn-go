@@ -109,6 +109,14 @@ describe("P06 · Controlador DOM del desplazamiento (mountHeaderScroll)", () => 
     cleanup();
   });
 
+  it("en exactamente 16 px al montar el estado sigue sin desplazar", () => {
+    const { root } = buildHeader();
+    const env = fakeWindow(16);
+    const cleanup = mountHeaderScroll(root, env as unknown as ScrollEnvironment);
+    expect(root.dataset.scrolled).toBe("false");
+    cleanup();
+  });
+
   it("al bajar más de 16 px marca data-scrolled y al volver a 4 lo quita", () => {
     const { root } = buildHeader();
     const env = fakeWindow(0);

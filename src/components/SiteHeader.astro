@@ -20,22 +20,20 @@ const { currentPath = "/" } = Astro.props;
       {BRAND_LINK.label}
     </a>
 
-    <button
-      type="button"
-      class="menu-toggle"
-      data-menu-toggle
-      aria-expanded="false"
-      aria-controls="menu-principal"
-      aria-label="Abrir menú"
-    >
-      <span class="menu-toggle__icon" data-menu-icon="menu">
-        <Icon name="menu" />
-      </span>
-      <span class="menu-toggle__icon" data-menu-icon="close" hidden>
-        <Icon name="close" />
-      </span>
-      <span class="menu-toggle__label" data-menu-label>Menú</span>
-    </button>
+    <!-- El desplegable nativo arranca cerrado: sin JavaScript la barra conserva
+         su altura compacta y el menú sigue siendo operable. -->
+    <details class="menu-disclosure" data-menu-disclosure>
+      <summary class="menu-toggle" data-menu-toggle aria-controls="menu-principal">
+        <span class="menu-toggle__icon menu-toggle__icon--menu">
+          <Icon name="menu" />
+        </span>
+        <span class="menu-toggle__icon menu-toggle__icon--close">
+          <Icon name="close" />
+        </span>
+        <span class="menu-toggle__text menu-toggle__text--closed">Menú</span>
+        <span class="menu-toggle__text menu-toggle__text--open">Cerrar</span>
+      </summary>
+    </details>
 
     <nav
       id="menu-principal"
@@ -102,7 +100,7 @@ const { currentPath = "/" } = Astro.props;
   .header-bar {
     position: relative;
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2);
@@ -176,9 +174,8 @@ const { currentPath = "/" } = Astro.props;
     white-space: nowrap;
   }
 
-  /* Without JS enhancement, keep links visible and hide the toggle button */
-  .site-header:not([data-menu-enhanced="true"]) .menu-toggle {
-    display: none;
+  .menu-disclosure {
+    display: block;
   }
 
   .menu-toggle {
@@ -189,15 +186,19 @@ const { currentPath = "/" } = Astro.props;
     min-width: 44px;
     min-height: 44px;
     padding: 0.375rem 0.625rem;
-    border: 0;
     border-radius: var(--radius-button);
     background-color: transparent;
     color: var(--ink);
     font-size: var(--text-nav);
     line-height: var(--leading-nav);
     font-weight: 500;
+    list-style: none;
     cursor: pointer;
     transition: background-color var(--duration-hover) var(--ease-out);
+  }
+
+  .menu-toggle::-webkit-details-marker {
+    display: none;
   }
 
   .menu-toggle:hover {
@@ -210,45 +211,36 @@ const { currentPath = "/" } = Astro.props;
     justify-content: center;
   }
 
-  .menu-toggle__icon[hidden] {
+  .menu-toggle__icon--close,
+  .menu-toggle__text--open {
     display: none;
   }
 
+  .menu-disclosure[open] .menu-toggle__icon--menu,
+  .menu-disclosure[open] .menu-toggle__text--closed {
+    display: none;
+  }
+
+  .menu-disclosure[open] .menu-toggle__icon--close,
+  .menu-disclosure[open] .menu-toggle__text--open {
+    display: inline-flex;
+  }
+
+  /* Móvil: el panel flota bajo la barra y se desplaza si la ventana es baja */
   .header-nav {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-    width: 100%;
-    padding-bottom: var(--space-2);
-  }
-
-  .header-nav-placeholder {
     display: none;
-    visibility: hidden;
-    width: calc(100% - 1.875rem);
-    margin-inline: calc(0.9375rem - 1px);
-    margin-top: var(--space-2);
-  }
-
-  .site-header[data-menu-enhanced="true"] .header-nav-placeholder {
-    display: flex;
-  }
-
-  .site-header[data-menu-enhanced="true"] nav.header-nav {
     position: absolute;
     top: calc(100% + var(--space-2));
     left: 0;
     right: 0;
-    width: auto;
-    max-height: calc(100vh - var(--header-top-mobile) - env(safe-area-inset-top) - 100% - 2 * var(--space-2));
-    max-height: calc(100dvh - var(--header-top-mobile) - env(safe-area-inset-top) - 100% - 2 * var(--space-2));
-    overflow-y: auto;
-    overscroll-behavior: contain;
     flex-direction: column;
     flex-wrap: nowrap;
     align-items: stretch;
     gap: var(--space-1);
+    max-height: calc(100vh - var(--header-scroll-offset));
+    max-height: calc(100dvh - var(--header-scroll-offset));
+    overflow-y: auto;
+    overscroll-behavior: contain;
     padding: var(--space-2);
     max-height: max(44px, calc(100dvh - var(--header-top-mobile) - var(--header-height-mobile) - env(safe-area-inset-top) - 3rem));
     overflow-y: auto;
@@ -258,8 +250,8 @@ const { currentPath = "/" } = Astro.props;
     box-shadow: var(--glass-shadow);
   }
 
-  .site-header[data-menu-enhanced="true"] .header-nav[hidden] {
-    display: none;
+  .menu-disclosure[open] ~ .header-nav {
+    display: flex;
   }
 
   .nav-link {
@@ -295,24 +287,22 @@ const { currentPath = "/" } = Astro.props;
     }
 
     .header-bar {
-      flex-wrap: nowrap;
       min-height: var(--header-height-desktop);
       padding: 0.375rem 1.75rem;
       border-radius: var(--radius-header-desktop);
     }
 
-    .menu-toggle {
-      display: none !important;
+    .menu-disclosure {
+      display: none;
     }
 
-    nav.header-nav,
-    .site-header[data-menu-enhanced="true"] nav.header-nav {
+    .header-nav,
+    .menu-disclosure[open] ~ .header-nav {
       position: static;
       display: flex;
       flex-direction: row;
       align-items: center;
       gap: var(--space-6);
-      width: auto;
       max-height: none;
       overflow: visible;
       padding: 0;
@@ -322,26 +312,14 @@ const { currentPath = "/" } = Astro.props;
       box-shadow: none;
     }
 
-    .header-nav-placeholder {
-      display: none;
-    }
-
-    .site-header[data-menu-enhanced="true"] .header-nav[hidden] {
-      display: flex;
-    }
-
-    .header-nav-placeholder {
-      display: none !important;
-    }
-
     .nav-link {
       padding: 0.25rem 0.5rem;
     }
   }
 
   @media (min-width: 1200px) {
-    nav.header-nav,
-    .site-header[data-menu-enhanced="true"] nav.header-nav {
+    .header-nav,
+    .menu-disclosure[open] ~ .header-nav {
       gap: var(--space-8);
     }
   }
