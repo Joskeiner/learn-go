@@ -1,5 +1,39 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { getImage } from "astro:assets";
+import desktopArt from "../assets/canales-desktop-reparado.png";
+import mobileArt from "../assets/canales-mobile.png";
+
+const desktopWidths = [480, 800, 1200, desktopArt.width];
+const mobileWidths = [320, 480, 640, mobileArt.width];
+const responsiveSet = async (
+  src: typeof desktopArt,
+  widths: number[],
+  format: "avif" | "webp",
+): Promise<string> => {
+  const images = await Promise.all(widths.map((width) => getImage({ src, width, format })));
+  return images.map((image, index) => `${image.src} ${widths[index]}w`).join(", ");
+};
+const [desktopAvif, desktopWebp, mobileAvif, mobileWebp] = await Promise.all([
+  responsiveSet(desktopArt, desktopWidths, "avif"),
+  responsiveSet(desktopArt, desktopWidths, "webp"),
+  responsiveSet(mobileArt, mobileWidths, "avif"),
+  responsiveSet(mobileArt, mobileWidths, "webp"),
+]);
+// B:P12 inicio — la portada usa el catálogo estático
+import TopicList from "../components/TopicList.astro";
+import DiagnosticPanel from "../components/DiagnosticPanel.astro";
+import { createStaticComposition } from "../learning/composition/static";
+
+const composition = createStaticComposition();
+const topicRows = composition.topicRows();
+// B:P19 inicio — índice mínimo para el panel (sin preguntas ni claves)
+const homeIndexJson = JSON.stringify(composition.homeIndex()).replace(
+  /</g,
+  "\\u003c",
+);
+// B:P19 fin
+// B:P12 fin
 ---
 
 <BaseLayout>
@@ -12,28 +46,98 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       <p class="intro-copy">
         Explora la concurrencia, la memoria y el runtime con ejemplos de Go.
       </p>
+      <a class="intro-action" href="/#temario">Explorar temario <span aria-hidden="true">→</span></a>
     </div>
+    <picture class="intro-art" aria-hidden="true">
+      <source media="(min-width: 960px)" type="image/avif" srcset={desktopAvif} sizes="(min-width: 1680px) 1075px, 64vw" />
+      <source media="(min-width: 960px)" type="image/webp" srcset={desktopWebp} sizes="(min-width: 1680px) 1075px, 64vw" />
+      <source media="(min-width: 960px)" srcset={desktopArt.src} />
+      <source type="image/avif" srcset={mobileAvif} sizes="100vw" />
+      <source type="image/webp" srcset={mobileWebp} sizes="100vw" />
+      <img src={mobileArt.src} width={mobileArt.width} height={mobileArt.height} alt="" fetchpriority="high" />
+    </picture>
   </section>
 
-  <section id="temario" class="section-shell" tabindex="-1" aria-labelledby="temario-titulo">
-    <div class="shell-inner">
-      <h2 id="temario-titulo">Temas avanzados</h2>
-    </div>
-  </section>
+  <!-- B:P12 inicio — temario y diagnóstico con datos del catálogo -->
+  <div class="lower-grid">
+    <section id="temario" class="section-shell" tabindex="-1" aria-labelledby="temario-titulo">
+      <div class="shell-inner">
+        <h2 id="temario-titulo">Temas avanzados</h2>
+        <TopicList rows={topicRows} />
+      </div>
+    </section>
 
-  <section class="section-shell" aria-labelledby="diagnostico-titulo">
-    <div class="shell-inner">
-      <h2 id="diagnostico-titulo">¿Qué necesitas reforzar?</h2>
-    </div>
-  </section>
+    <section class="section-shell diagnostic-shell" aria-labelledby="diagnostico-panel-titulo">
+      <div class="shell-inner">
+        <DiagnosticPanel />
+      </div>
+    </section>
+  </div>
+  <!-- B:P12 fin -->
+  <!-- B:P19 inicio — índice mínimo y actualización del panel al volver -->
+  <script type="application/json" id="home-index" set:html={homeIndexJson} />
+  <script>
+    import { createHomeProgress } from "../learning/composition/home";
+    import { mountHomePanel } from "../ui/home-controller";
+
+    const indexEl = document.getElementById("home-index");
+    const panel = document.querySelector<HTMLElement>("[data-diagnostic-panel]");
+    if (indexEl && panel) {
+      const index = JSON.parse(indexEl.textContent ?? "{}");
+      mountHomePanel(panel, createHomeProgress(index), index);
+    }
+  </script>
+  <!-- B:P19 fin -->
 </BaseLayout>
 
 <style>
   .intro-shell {
     background-color: var(--hero);
     padding-block-start: calc(var(--header-scroll-offset) + var(--space-8));
-    padding-block-end: var(--space-12);
-    padding-inline: var(--space-5);
+    padding-block-end: 0;
+    padding-inline: 0;
+  }
+
+  .intro-shell > .shell-inner {
+    padding: 0 var(--space-5) var(--space-12);
+  }
+
+  .intro-action {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+    min-height: 44px;
+    margin-top: var(--space-8);
+    padding: var(--space-3) var(--space-6);
+    border-radius: var(--radius-button);
+    background: var(--action);
+    color: var(--on-action);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .intro-action:hover { background: var(--action-hover); }
+  .intro-action:active { background: var(--action-pressed); }
+  .intro-art {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 887 / 361;
+    background: #003b39;
+  }
+  .intro-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  @media (min-width: 960px) {
+    .intro-shell { position: relative; min-height: clamp(530px, 35.4vw, 650px); }
+    .intro-shell > .shell-inner { position: relative; z-index: 1; padding-inline: 3.4%; }
+    .intro-shell h1 { max-width: 39%; }
+    .intro-art {
+      position: absolute;
+      right: max(0px, calc((100% - var(--container-max)) / 2));
+      top: calc(-1 * var(--header-scroll-offset));
+      bottom: 0;
+      width: min(64%, calc(var(--container-max) * 0.64));
+      aspect-ratio: auto;
+      clip-path: polygon(21.5% 0, 100% 0, 100% 100%, 0 100%);
+    }
   }
 
   .section-shell {
@@ -54,10 +158,58 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     color: var(--body);
   }
 
+  @media (min-width: 960px) {
+    .intro-copy { max-width: min(38ch, 39%); }
+  }
+
   @media (min-width: 768px) {
-    .intro-shell,
     .section-shell {
       padding-inline: 3.4%;
     }
   }
+
+  /* B:P12 inicio — cuadrícula del temario y el diagnóstico (§4) */
+  .lower-grid {
+    max-width: var(--container-max);
+    margin-inline: auto;
+  }
+
+  #temario h2 {
+    margin-bottom: var(--space-4);
+  }
+
+  @media (min-width: 1200px) {
+    .lower-grid {
+      display: grid;
+      grid-template-columns: 1.28fr 1fr;
+      gap: var(--space-12);
+      align-items: start;
+    }
+
+    .lower-grid .section-shell {
+      padding-inline: 0;
+    }
+
+    .lower-grid {
+      padding-inline: 3.4%;
+    }
+  }
+
+  @media (min-width: 960px) and (max-width: 1199px) {
+    .lower-grid {
+      display: grid;
+      grid-template-columns: 1.28fr 1fr;
+      gap: var(--space-6);
+      align-items: start;
+    }
+
+    .lower-grid .section-shell {
+      padding-inline: 0;
+    }
+
+    .lower-grid {
+      padding-inline: var(--space-8);
+    }
+  }
+  /* B:P12 fin */
 </style>

@@ -1,0 +1,117 @@
+---
+/**
+ * P14 · Índice de laboratorios agrupado por tema (§7.1).
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { createStaticComposition } from "../../learning/composition/static";
+import { routes } from "../../ui/routes";
+
+const composition = createStaticComposition();
+const groups = composition.labIndex();
+---
+
+<BaseLayout
+  title="Laboratorios"
+  description="Prácticas guiadas por tema: predice, comprueba y observa qué cambia."
+>
+  <div class="labs-page">
+    <a class="back-link" href={routes.temario}>
+      <span aria-hidden="true">←</span> Temario
+    </a>
+    <h1>Laboratorios</h1>
+    <p class="labs-intro">
+      Cada práctica presenta un fragmento de Go: predice la salida, comprueba
+      el resultado y observa qué operación cambia al modificar una condición.
+    </p>
+
+    {
+      groups.map(({ topic, labs }) => (
+        <section class="lab-group" aria-labelledby={`labs-${topic.id}`}>
+          <h2 id={`labs-${topic.id}`}>{topic.title}</h2>
+          <ul class="lab-list">
+            {labs.map(({ lab, href }) => (
+              <li>
+                <a class="lab-link" href={href}>
+                  {lab.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .labs-page {
+    max-width: 70ch;
+    margin-inline: auto;
+    padding: calc(var(--header-scroll-offset) + var(--space-8)) var(--space-5)
+      var(--space-16);
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    color: var(--action);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .back-link:hover {
+    text-decoration: underline;
+  }
+
+  h1 {
+    margin-top: var(--space-4);
+    font-size: var(--text-h2);
+    line-height: var(--leading-h2);
+    letter-spacing: var(--tracking-h2);
+  }
+
+  .labs-intro {
+    margin-top: var(--space-3);
+    font-size: var(--text-desc);
+    line-height: var(--leading-desc);
+  }
+
+  .lab-group {
+    margin-top: var(--space-8);
+  }
+
+  .lab-group h2 {
+    font-size: var(--text-topic);
+    line-height: var(--leading-topic);
+    letter-spacing: normal;
+  }
+
+  .lab-list {
+    list-style: none;
+    margin: var(--space-2) 0 0;
+    padding: 0;
+  }
+
+  .lab-list li + li {
+    border-top: 1px solid var(--rule);
+  }
+
+  .lab-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-block: var(--space-3);
+    color: var(--action);
+    font-weight: 600;
+    font-size: var(--text-desc);
+    line-height: var(--leading-desc);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .lab-link:hover {
+    color: var(--action-hover);
+  }
+</style>

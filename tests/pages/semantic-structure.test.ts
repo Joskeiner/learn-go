@@ -30,7 +30,13 @@ describe("P04 & P05 · Estructura semántica y accesibilidad en Astro", () => {
     expect(index).toContain("<h1");
     expect(index).toContain('id="temario"');
     expect(index).toContain("Temas avanzados");
-    expect(index).toContain("¿Qué necesitas reforzar?");
+    // B:P12 — el encabezado del diagnóstico vive ahora en DiagnosticPanel.astro
+    expect(index).toContain("<DiagnosticPanel");
+    const panel = readFileSync(
+      join(ROOT, "src/components/DiagnosticPanel.astro"),
+      "utf8",
+    );
+    expect(panel).toContain("¿Qué necesitas reforzar?");
   });
 
   it("SiteHeader e Icon implementan barra accesible, 3 destinos e iconos decorativos", () => {
