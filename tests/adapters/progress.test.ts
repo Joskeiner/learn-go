@@ -39,6 +39,35 @@ function fakeStorage(initial: string | null = null): WebStorage & {
 }
 
 describe("P17 · Adaptador de progreso del navegador", () => {
+  it("rechaza datos corruptos mezclados con entradas válidas", () => {
+    const cases = [
+      { ...validResult, questionIds: [...validResult.questionIds, 1] },
+      { ...validResult, byTopic: [...validResult.byTopic, { topicId: 1, correct: 0, total: 1 }] },
+      { ...validResult, byConcept: [...validResult.byConcept, { conceptId: 1, topicId: "m", correct: 0, total: 1 }] },
+      { ...validResult, review: [...validResult.review, { ...validResult.review[0], status: "inválido" }] },
+    ];
+    for (const result of cases) {
+      const raw = JSON.stringify({ schemaVersion: 1, result });
+      expect(createBrowserProgress(() => fakeStorage(raw)).load()).toBeNull();
+    }
+  });
+
+  it("descarta objetos malformados incluso si conservan propiedades plausibles", () => {
+    const brokenResults: unknown[] = [
+      [],
+      { ...validResult, byTopic: [null] },
+      { ...validResult, byTopic: [[]] },
+      { ...validResult, byConcept: [null] },
+      { ...validResult, review: [null] },
+      { ...validResult, byTopic: [{ topicId: "memoria", correct: "1", total: 1 }] },
+    ];
+    for (const result of brokenResults) {
+      expect(createBrowserProgress(() => fakeStorage(JSON.stringify({ schemaVersion: 1, result }))).load()).toBeNull();
+    }
+    for (const envelope of [null, [], "texto", 0]) {
+      expect(createBrowserProgress(() => fakeStorage(JSON.stringify(envelope))).load()).toBeNull();
+    }
+  });
   it("guarda y lee un resultado válido en la clave acordada", () => {
     const storage = fakeStorage();
     const progress = createBrowserProgress(() => storage);

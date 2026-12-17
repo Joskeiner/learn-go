@@ -84,6 +84,23 @@ function buildHeader(): { window: Window; root: HTMLElement } {
 }
 
 describe("P06 · Controlador DOM del desplazamiento (mountHeaderScroll)", () => {
+  it("al montar exactamente a 16 px conserva el estado sin desplazar", () => {
+    const { root } = buildHeader();
+    const env = fakeWindow(16);
+    const cleanup = mountHeaderScroll(root, env as unknown as ScrollEnvironment);
+    expect(root.getAttribute("data-scrolled")).toBe("false");
+    cleanup();
+  });
+
+  it("restaura el atributo si se elimina aunque no cambie el desplazamiento", () => {
+    const { root } = buildHeader();
+    const env = fakeWindow(0);
+    const cleanup = mountHeaderScroll(root, env as unknown as ScrollEnvironment);
+    delete root.dataset.scrolled;
+    env.emit("scroll");
+    expect(root.getAttribute("data-scrolled")).toBe("false");
+    cleanup();
+  });
   it("sincroniza el estado inicial al montar (recarga desplazada)", () => {
     const { root } = buildHeader();
     const env = fakeWindow(40);

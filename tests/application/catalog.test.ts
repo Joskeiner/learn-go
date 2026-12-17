@@ -36,4 +36,11 @@ describe("P12 · Consultas de catálogo", () => {
   it("listSpecialLessons filtra por tipo especial", () => {
     expect(queries.listSpecialLessons()).toEqual([]);
   });
+
+  it("incluye solo las lecciones especiales cuando el catálogo las contiene", () => {
+    const catalog = createLocalCatalog(sampleContent).readCatalog();
+    const special = { ...catalog.lessons[0]!, id: "especial", kind: "especial" as const };
+    const mixed = createCatalogQueries({ readCatalog: () => ({ ...catalog, lessons: [...catalog.lessons, special] }) });
+    expect(mixed.listSpecialLessons()).toEqual([special]);
+  });
 });

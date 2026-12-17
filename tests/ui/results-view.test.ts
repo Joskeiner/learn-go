@@ -24,10 +24,35 @@ function resultWith(overrides: Record<string, { kind: "option"; optionId: string
 }
 
 describe("P19 · Vista de resultados", () => {
+  it("ignora clics ajenos y clics sobre nodos de texto", () => {
+    const window = createWindow();
+    const root = window.document.createElement("div");
+    window.document.body.appendChild(root);
+    let count = 0;
+    const cleanup = mountResults(root, buildResultView(resultWith({}), catalogData, quizBank, "saved"), { onRepeat: () => count++ });
+    const unrelated = root.querySelector("[data-result-heading]")!;
+    (unrelated as unknown as HTMLElement).click();
+    unrelated.firstChild!.dispatchEvent(happyEvent(window, "click"));
+    expect(count).toBe(0);
+    cleanup();
+  });
+
+  it("usa el identificador de la respuesta correcta cuando falta su opción", () => {
+    const base = resultWith({});
+    const review = [{ ...base.review[0]!, correctOptionId: "opción-eliminada" }];
+    const view = buildResultView({ ...base, review }, catalogData, quizBank, "saved");
+    expect(view.review[0]!.correctLabel).toBe("opción-eliminada");
+  });
+
+  it("indica sin evaluar cuando falta el marcador del concepto recomendado", () => {
+    const result = resultWith({});
+    const view = buildResultView({ ...result, byConcept: [] }, catalogData, quizBank, "saved");
+    expect(view.recommendation?.scoreLabel).toBe("Concurrencia · Sin evaluar");
+  });
   it("refuerzo: concepto prioritario con aciertos sobre total y destinos", () => {
     const result = resultWith({ "q-r04": { kind: "option", optionId: "b" } });
     const view = buildResultView(result, catalogData, quizBank, "saved");
-    expect(view.headline).toContain("Capacidad de slices");
+    expect(view.headline).toBe("Repasa Capacidad de slices");
     expect(view.recommendation!.label).toBe(
       "Memoria · Capacidad de slices"
     );
@@ -286,5 +311,7 @@ describe("P19 · HTML de resultados · contenido exacto", () => {
     const view = buildResultView(result, brokenCatalog, quizBank, "saved");
     expect(view.recommendation!.label).toBe(" · Capacidad de slices");
     expect(view.recommendation!.scoreLabel).toBe(" · 0 de 1");
+    const withoutScore = buildResultView({ ...result, byConcept: [] }, brokenCatalog, quizBank, "saved");
+    expect(withoutScore.recommendation!.scoreLabel).toBe(" · Sin evaluar");
   });
 });

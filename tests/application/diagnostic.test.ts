@@ -82,6 +82,30 @@ describe("P16 · Casos de uso del diagnóstico", () => {
     expect(diagnostic.startDiagnostic()).toEqual({ kind: "unavailable" });
   });
 
+  it("sin selección inicial no inicia aunque existan preguntas", () => {
+    expect(setup({ ...quizBank, initialSelection: [] }).diagnostic.startDiagnostic())
+      .toEqual({ kind: "unavailable" });
+  });
+
+  it("sin preguntas no inicia aunque exista una selección inicial", () => {
+    expect(setup({ ...quizBank, questions: [] }).diagnostic.startDiagnostic())
+      .toEqual({ kind: "unavailable" });
+  });
+
+  it("presenta los datos de cada pregunta y sus opciones sin alterarlos", () => {
+    const start = startSelection(setup().diagnostic);
+    for (const shown of start.questions) {
+      const original = quizBank.questions.find((question) => question.id === shown.id)!;
+      expect(shown).toEqual({
+        id: original.id,
+        conceptId: original.conceptId,
+        prompt: original.prompt,
+        ...(original.code !== undefined ? { code: original.code } : {}),
+        options: original.options.map(({ id, text }) => ({ id, text })),
+      });
+    }
+  });
+
   it("intento válido: corrige, guarda y devuelve la recomendación", () => {
     const { diagnostic, store } = setup();
     const result = finishWith(diagnostic, {
@@ -181,6 +205,25 @@ describe("P16 · Casos de uso del diagnóstico", () => {
     const start = startSelection(diagnostic);
     expect(start.reusedSelection).toBe(true);
     expect(start.questions.map((q) => q.id)).toEqual([...initialSelection]);
+  });
+
+  it("ignora variantes inexistentes, de otro concepto o ya utilizadas", () => {
+    const custom: QuizBank = {
+      ...quizBank,
+      variants: { "slices-capacidad": ["no-existe", "q-r05", "q-r04", "q-r04-v2"] },
+    };
+    const { diagnostic } = setup(custom);
+    finishWith(diagnostic, { "q-r04": { kind: "option", optionId: "b" } });
+    const start = startSelection(diagnostic);
+    expect(start.questions.map((q) => q.id)).toContain("q-r04-v2");
+    expect(start.reusedSelection).toBe(false);
+  });
+
+  it("indica la pregunta esperada al finalizar con una selección truncada", () => {
+    const { diagnostic } = setup();
+    startSelection(diagnostic);
+    expect(diagnostic.finishDiagnostic({ ...makeAttempt(), questionIds: initialSelection.slice(0, -1) }))
+      .toEqual({ kind: "invalid", questionId: initialSelection.at(-1)!, reason: "selection-mismatch" });
   });
 
   it("versión caducada al finalizar: ofrece reiniciar y no guarda", () => {

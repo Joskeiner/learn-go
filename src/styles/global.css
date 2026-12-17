@@ -149,3 +149,16 @@ button {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* B:PR2 inicio — en móvil la barra permanece en el flujo; en escritorio
+   el contenido reserva el espacio de la barra fija. */
+:root {
+  --header-reserve: var(--header-scroll-offset);
+}
+
+@media (max-width: 767px) {
+  :root {
+    --header-reserve: 0px;
+  }
+}
+/* B:PR2 fin */

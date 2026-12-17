@@ -78,6 +78,18 @@ describe("PR #2 · P2 · Selección inválida en el resultado guardado", () => {
     expect(isResultCompatible(validResult, index)).toBe(true);
   });
 
+  it("rechaza un tema desconocido aunque los demás sean válidos", () => {
+    const byTopic = [...validResult.byTopic];
+    byTopic[0] = { ...byTopic[0]!, topicId: "tema-desconocido" };
+    expect(isResultCompatible({ ...validResult, byTopic }, index)).toBe(false);
+  });
+
+  it("rechaza un concepto desconocido aunque los demás sean válidos", () => {
+    const byConcept = [...validResult.byConcept];
+    byConcept[0] = { ...byConcept[0]!, conceptId: "concepto-desconocido" };
+    expect(isResultCompatible({ ...validResult, byConcept }, index)).toBe(false);
+  });
+
   it("el diagnóstico descarta el resultado vacío y emite la selección inicial", () => {
     const empty: Result = {
       ...validResult,

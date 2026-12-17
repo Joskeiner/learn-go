@@ -20,9 +20,12 @@ export function isResultCompatible(
   const conceptIds = new Set(index.conceptIds);
   const topicIds = new Set(index.topicIds);
   if (result.quizVersion !== index.quizVersion) return false;
-  // Una selección vacía o con IDs duplicados no es un intento recuperable.
+  // Una selección vacía o con IDs duplicados no es un intento recuperable
+  // (revisión PR #2): every() sobre [] pasaría de forma vacua.
   if (result.questionIds.length === 0) return false;
-  if (new Set(result.questionIds).size !== result.questionIds.length) return false;
+  if (new Set(result.questionIds).size !== result.questionIds.length) {
+    return false;
+  }
   if (!result.questionIds.every((id) => questionIds.has(id))) return false;
   if (!result.byTopic.every((t) => topicIds.has(t.topicId))) return false;
   if (!result.byConcept.every((c) => conceptIds.has(c.conceptId))) return false;

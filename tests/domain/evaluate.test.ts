@@ -300,6 +300,51 @@ describe("P15 · Evaluación pura de intentos", () => {
     ).toThrow("q-fantasma");
   });
 
+  it("una respuesta ausente identifica la pregunta afectada", () => {
+    expect(() => evaluate(attemptWith({}, [initialSelection[0]!]), context))
+      .toThrow(`Respuesta ausente al evaluar: ${initialSelection[0]}`);
+  });
+
+  it("con proporciones iguales y distintos totales mantiene el orden del catálogo", () => {
+    const first = concepts[0]!;
+    const second = concepts[1]!;
+    const template = quizBank.questions[0]!;
+    const questions = Array.from({ length: 6 }, (_, i) => ({
+      ...template,
+      id: `ratio-${i}`,
+      conceptId: i < 2 ? first.id : second.id,
+    }));
+    const answers = Object.fromEntries(questions.map((q, i) => [q.id,
+      { kind: "option" as const, optionId: [0, 2, 3].includes(i) ? q.correctId : "incorrecta" },
+    ]));
+    const result = evaluate({ quizVersion: "v", questionIds: questions.map((q) => q.id), answers },
+      { questions, concepts: [first, second], topics });
+    expect(result.recommendation).toEqual({ kind: "refuerzo", conceptId: first.id });
+  });
+
+  it("elige la menor proporción para diferentes cantidades de preguntas y aciertos", () => {
+    const [first, second] = concepts;
+    const template = quizBank.questions[0]!;
+    for (let total1 = 1; total1 <= 4; total1++) {
+      for (let total2 = 1; total2 <= 4; total2++) {
+        for (let correct1 = 0; correct1 < total1; correct1++) {
+          for (let correct2 = 0; correct2 < total2; correct2++) {
+            const questions = Array.from({ length: total1 + total2 }, (_, i) => ({
+              ...template, id: `q-${i}`, conceptId: i < total1 ? first!.id : second!.id,
+            }));
+            const answers = Object.fromEntries(questions.map((q, i) => [q.id, {
+              kind: "option" as const,
+              optionId: (i < total1 ? i < correct1 : i - total1 < correct2) ? q.correctId : "incorrecta",
+            }]));
+            const result = evaluate({ quizVersion: "v", questionIds: questions.map((q) => q.id), answers },
+              { questions, concepts: [first!, second!], topics });
+            expect(result.recommendation?.conceptId).toBe(correct1 * total2 <= correct2 * total1 ? first!.id : second!.id);
+          }
+        }
+      }
+    }
+  });
+
   it("no muta el intento ni el contexto", () => {
     const attempt = makeAttempt();
     const snapshot = JSON.stringify({ attempt, context });

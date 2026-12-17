@@ -32,6 +32,8 @@ const STALE_NOTICE =
 
 export interface QuizMountOptions {
   onComplete(result: Result, persistence: SaveStatus): void;
+  /** true al repetir: lleva el foco al enunciado del primer paso. */
+  focusFirstStep?: boolean;
 }
 
 function escapeHtml(text: string): string {
@@ -142,7 +144,7 @@ export function mountQuiz(
   const start = (): void => {
     stale = false;
     notice = null;
-    firstRender = true;
+    firstRender = options.focusFirstStep !== true;
     const startResult = ops.startDiagnostic();
     if (startResult.kind === "unavailable") {
       state = null;

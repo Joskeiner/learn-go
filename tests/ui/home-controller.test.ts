@@ -72,6 +72,44 @@ function buildPanel(): { window: Window; root: HTMLElement } {
 }
 
 describe("P19 · Panel de portada con el último resultado", () => {
+  it("escucha pageshow y retira exactamente esa escucha al desmontar", () => {
+    const { root } = buildPanel();
+    const registered: Array<{ type: string; handler: () => void }> = [];
+    const removed: Array<{ type: string; handler: () => void }> = [];
+    const cleanup = mountHomePanel(root, createHomeProgress(index, () => storageWith(null)), index, {
+      addEventListener: (type, handler) => registered.push({ type, handler }),
+      removeEventListener: (type, handler) => removed.push({ type, handler }),
+    });
+    expect(registered).toHaveLength(1);
+    expect(registered[0]!.type).toBe("pageshow");
+    cleanup();
+    expect(removed).toEqual(registered);
+  });
+  it("usa un título vacío si falta el tema del concepto", () => {
+    expect(recommendationView(resultRecommendingSlices(), { ...index, topics: [] })?.label)
+      .toBe(" · Repasar Capacidad de slices");
+  });
+
+  it("mantiene literalmente caracteres especiales del título recomendado", () => {
+    const title = 'A & B > C " D';
+    const hostileIndex = { ...index, concepts: index.concepts.map((c) => c.id === "slices-capacidad" ? { ...c, title } : c) };
+    const { root } = buildPanel();
+    const cleanup = mountHomePanel(root, createHomeProgress(hostileIndex, () => storageWith(resultRecommendingSlices())), hostileIndex, {
+      addEventListener: () => {}, removeEventListener: () => {},
+    });
+    expect(root.querySelector("[data-recommendation]")?.textContent).toContain(title);
+    cleanup();
+  });
+
+  it("sin texto de acción aún muestra la recomendación", () => {
+    const { root } = buildPanel();
+    root.querySelector("[data-panel-action-text]")!.remove();
+    const cleanup = mountHomePanel(root, createHomeProgress(index, () => storageWith(resultRecommendingSlices())), index, {
+      addEventListener: () => {}, removeEventListener: () => {},
+    });
+    expect(root.querySelector("[data-recommendation]")).not.toBeNull();
+    cleanup();
+  });
   it("traduce la recomendación a texto y destinos reales", () => {
     const view = recommendationView(resultRecommendingSlices(), index)!;
     expect(view.label).toBe("Memoria · Repasar Capacidad de slices");

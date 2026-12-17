@@ -27,25 +27,11 @@ import { routes } from "../ui/routes";
 
 <script>
   import { createQuizComposition } from "../learning/composition/quiz";
-  import { mountQuiz } from "../ui/quiz-controller";
-  import { buildResultView, mountResults } from "../ui/results-view";
+  import { mountDiagnosticPage } from "../ui/diagnostic-page";
 
   const roots = document.querySelectorAll<HTMLElement>("[data-quiz-root]");
   for (const root of roots) {
-    const { ops, catalog, bank } = createQuizComposition();
-    let unmountResults: (() => void) | null = null;
-
-    const startQuiz = (): void => {
-      unmountResults?.();
-      unmountResults = null;
-      mountQuiz(root, ops, {
-        onComplete: (result, persistence) => {
-          const view = buildResultView(result, catalog, bank, persistence);
-          unmountResults = mountResults(root, view, { onRepeat: startQuiz });
-        },
-      });
-    };
-    startQuiz();
+    mountDiagnosticPage(root, createQuizComposition());
   }
 </script>
 
@@ -53,7 +39,7 @@ import { routes } from "../ui/routes";
   .quiz-page {
     max-width: 70ch;
     margin-inline: auto;
-    padding: calc(var(--header-scroll-offset) + var(--space-8)) var(--space-5)
+    padding: calc(var(--header-reserve, var(--header-scroll-offset)) + var(--space-8)) var(--space-5)
       var(--space-16);
   }
 
